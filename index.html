@@ -40,7 +40,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
       z-index: 20;
     }
@@ -49,17 +49,19 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.72);
+      gap: 9px;
+      background: rgba(15, 23, 42, 0.75);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      min-width: 0;
     }
 
     .brand-dot {
+      flex: 0 0 auto;
       width: 10px;
       height: 10px;
       border-radius: 50%;
@@ -68,34 +70,39 @@
     }
 
     .brand-badge h1 {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.08em;
+      white-space: nowrap;
     }
 
     .brand-badge p {
-      font-size: 11px;
+      font-size: 10px;
       color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hud-actions {
       pointer-events: auto;
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .pill-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 12px;
+      padding: 8px 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
@@ -113,7 +120,7 @@
     /* Camera Presets Bar */
     .camera-bar {
       position: fixed;
-      top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+      top: calc(max(14px, env(safe-area-inset-top)) + 52px);
       left: 14px;
       right: 14px;
       display: flex;
@@ -149,12 +156,106 @@
       border-color: #38bdf8;
     }
 
-    /* Walk Controls (Mobile Joystick + Jump) */
+    /* Character Customizer Drawer */
+    .customizer-panel {
+      position: fixed;
+      top: calc(max(14px, env(safe-area-inset-top)) + 92px);
+      right: 14px;
+      width: min(300px, calc(100vw - 28px));
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 14px;
+      z-index: 30;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .customizer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .customizer-header h3 {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .role-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .role-btn.active {
+      background: rgba(14, 165, 233, 0.3);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+    }
+
+    .drone-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Walk Controls (Mobile Joystick + Action Buttons) */
     .walk-controls {
       position: fixed;
-      bottom: max(22px, env(safe-area-inset-bottom));
-      left: 20px;
-      right: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 18px;
+      right: 18px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -178,8 +279,8 @@
     }
 
     .joystick-base {
-      width: 112px;
-      height: 112px;
+      width: 110px;
+      height: 110px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.45);
       border: 2px solid rgba(255, 255, 255, 0.24);
@@ -192,11 +293,11 @@
     }
 
     .joystick-stick {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
-      border: 2px solid rgba(255, 255, 255, 0.8);
+      border: 2px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55);
       transform: translate(0px, 0px);
       transition: transform 0.05s linear;
@@ -210,12 +311,46 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
-    .jump-btn {
+    .action-cluster {
       pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .emote-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .emote-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .emote-btn:active {
+      transform: scale(0.92);
+      border-color: #38bdf8;
+    }
+
+    .jump-btn {
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 2px solid rgba(255, 255, 255, 0.28);
@@ -245,10 +380,6 @@
       justify-content: center;
       padding: 16px;
       z-index: 40;
-    }
-
-    .flat-modal.hidden {
-      display: none;
     }
 
     .modal-card {
@@ -290,10 +421,10 @@
       background: rgba(255, 255, 255, 0.08);
       border: none;
       color: #cbd5e1;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
 
@@ -405,6 +536,7 @@
       z-index: 50;
       pointer-events: none;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
     }
 
     @media (min-width: 768px) {
@@ -431,14 +563,18 @@
       <div class="brand-dot"></div>
       <div>
         <h1>AETHER ISLAND</h1>
-        <p id="status-text">24/24 Flats Available • Walk Mode</p>
+        <p id="status-text">24/24 Flats • Walk Mode</p>
       </div>
     </div>
 
     <div class="hud-actions">
+      <button id="customize-btn" class="pill-btn" type="button">
+        <span>🎒</span>
+        <span>Avatar</span>
+      </button>
       <button id="mode-toggle-btn" class="pill-btn active" type="button">
         <span id="mode-icon">🚶</span>
-        <span id="mode-label">Walk Mode</span>
+        <span id="mode-label">Walk</span>
       </button>
     </div>
   </header>
@@ -452,6 +588,36 @@
     <button class="cam-btn" data-preset="peak" type="button">Peak</button>
   </nav>
 
+  <!-- Character Customizer Drawer -->
+  <aside id="customizer-panel" class="customizer-panel hidden">
+    <div class="customizer-header">
+      <h3>EXPLORER GEAR</h3>
+      <button id="close-customizer-btn" class="close-btn" type="button">✕</button>
+    </div>
+
+    <span class="section-label">Character Class</span>
+    <div class="preset-grid">
+      <button class="role-btn active" data-role="explorer" type="button">🧭 Trail Explorer</button>
+      <button class="role-btn" data-role="astronaut" type="button">🚀 Star Pilot</button>
+      <button class="role-btn" data-role="diver" type="button">🤿 Lagoon Diver</button>
+      <button class="role-btn" data-role="robo" type="button">🤖 Robo-Scout</button>
+    </div>
+
+    <span class="section-label">Energy Accent Color</span>
+    <div class="swatch-row">
+      <button class="swatch-btn active" data-color="#38bdf8" style="background:#38bdf8;" aria-label="Cyan"></button>
+      <button class="swatch-btn" data-color="#f97316" style="background:#f97316;" aria-label="Solar Orange"></button>
+      <button class="swatch-btn" data-color="#10b981" style="background:#10b981;" aria-label="Emerald"></button>
+      <button class="swatch-btn" data-color="#f43f5e" style="background:#f43f5e;" aria-label="Crimson"></button>
+      <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;" aria-label="Violet"></button>
+    </div>
+
+    <div class="drone-toggle-row">
+      <span>🛸 Robo-Drone Companion</span>
+      <button id="drone-toggle-btn" class="pill-btn active" type="button">ON</button>
+    </div>
+  </aside>
+
   <!-- Mobile On-Screen Touch Controls (Walk Mode) -->
   <div id="walk-controls" class="walk-controls">
     <div id="joystick-zone" class="joystick-zone">
@@ -461,9 +627,15 @@
       <span class="control-hint">MOVE</span>
     </div>
 
-    <button id="jump-btn" class="jump-btn" type="button" aria-label="Jump">
-      JUMP
-    </button>
+    <div class="action-cluster">
+      <div class="emote-row">
+        <button id="wave-btn" class="emote-btn" type="button" aria-label="Wave">👋</button>
+        <button id="dance-btn" class="emote-btn" type="button" aria-label="Dance">🕺</button>
+      </div>
+      <button id="jump-btn" class="jump-btn" type="button" aria-label="Jump">
+        JUMP
+      </button>
+    </div>
   </div>
 
   <!-- Flat Inspection & Claim Modal -->
@@ -522,21 +694,18 @@
         h = -1.2;
       }
 
-      // Central Tower Plaza plateau around (0, 2)
       const distPlaza = Math.hypot(x - 0, z - 2);
       if (distPlaza < 11) {
         const blend = THREE.MathUtils.smoothstep(distPlaza, 7.5, 11);
         h = THREE.MathUtils.lerp(2.1, h, blend);
       }
 
-      // Snow Mountain peak around (-15, -13)
       const distMountain = Math.hypot(x + 15, z + 13);
       if (distMountain < 16) {
         const m = Math.cos((distMountain / 16) * (Math.PI / 2));
         h += Math.pow(m, 1.5) * 14.5;
       }
 
-      // Volcano peak around (16, -12)
       const distVolcano = Math.hypot(x - 16, z + 12);
       if (distVolcano < 14) {
         const v = Math.cos((distVolcano / 14) * (Math.PI / 2));
@@ -569,7 +738,7 @@
 
       const oceanBasePositions = Float32Array.from(oceanGeo.attributes.position.array);
 
-      // Sculpted Island Terrain Mesh
+      // Sculpted Island Terrain
       const terrainGeo = new THREE.PlaneGeometry(92, 92, 110, 110);
       terrainGeo.rotateX(-Math.PI / 2);
 
@@ -587,15 +756,15 @@
         const distMountain = Math.hypot(vx + 15, vz + 13);
 
         if (vy < 0.45) {
-          color.setHex(0xfde68a); // Sandy beach
+          color.setHex(0xfde68a);
         } else if (distVolcano < 11.5 && vy > 3.2) {
-          color.setHex(distVolcano < 2.7 ? 0xef4444 : 0x334155); // Volcanic basalt & rim
+          color.setHex(distVolcano < 2.7 ? 0xef4444 : 0x334155);
         } else if (distMountain < 13 && vy > 9.5) {
-          color.setHex(0xf8fafc); // Snow cap
+          color.setHex(0xf8fafc);
         } else if (distMountain < 14.5 && vy > 4.2) {
-          color.setHex(0x64748b); // Alpine rock
+          color.setHex(0x64748b);
         } else {
-          color.setHex(0x22c55e); // Lush tropical grass
+          color.setHex(0x22c55e);
         }
         colors.push(color.r, color.g, color.b);
       }
@@ -621,7 +790,7 @@
       plazaMesh.receiveShadow = true;
       worldGroup.add(plazaMesh);
 
-      // Volcano Lava Core & Smoke Particles
+      // Volcano Lava & Smoke
       const lavaGeo = new THREE.CylinderGeometry(2.1, 1.5, 0.6, 16);
       const lavaMat = new THREE.MeshStandardMaterial({
         color: 0xff5500,
@@ -657,7 +826,7 @@
       smokeGroup.position.set(16, lavaMesh.position.y + 0.6, -12);
       worldGroup.add(smokeGroup);
 
-      // Mountain Waterfall & Lagoon Pool
+      // Waterfall & Pool
       const waterfallGroup = new THREE.Group();
       const waterDropGeo = new THREE.BoxGeometry(1.1, 0.8, 0.5);
       const waterDropMat = new THREE.MeshStandardMaterial({
@@ -688,7 +857,7 @@
       poolMesh.position.set(-13.5, getTerrainHeight(-13.5, -2.5) + 0.15, -2.5);
       worldGroup.add(poolMesh);
 
-      // Stylized Trees
+      // Trees
       const treePositions = [
         [-7, 11], [8, 12], [-12, 8], [13, 8], [19, 4], [-21, 3],
         [6, -16], [-5, -18], [22, -4], [-23, -8], [11, 16], [-11, 15]
@@ -887,7 +1056,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch {
-          // Ignore storage errors in private browsing
+          // Ignore storage errors
         }
       }
 
@@ -935,58 +1104,214 @@
     }
 
     // ==========================================
-    // 3. WALKABLE 3D AVATAR & MOBILE JOYSTICK
+    // 3. DETAILED EXPLORER CHARACTER & COMPANION
     // ==========================================
     function createAvatarController(scene, camera, controls) {
       const avatarGroup = new THREE.Group();
       avatarGroup.position.set(0, getTerrainHeight(0, 12), 12);
       scene.add(avatarGroup);
 
-      const suitMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3 });
-      const visorMat = new THREE.MeshStandardMaterial({
+      // Shared Dynamic Materials
+      const jacketMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.65 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5c6a5, roughness: 0.5 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.75 });
+      const gearMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
+      const ropeMat = new THREE.MeshStandardMaterial({ color: 0xd6c39c, roughness: 0.85 });
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+      const accentGlowMat = new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         emissive: 0x0284c7,
-        emissiveIntensity: 0.9,
-        roughness: 0.1
+        emissiveIntensity: 0.85,
+        roughness: 0.2
       });
-      const packMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
 
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.45, 6, 12), suitMat);
-      torso.position.y = 0.95;
+      // Body Rig Root (for breathing & dance bounce)
+      const bodyRig = new THREE.Group();
+      avatarGroup.add(bodyRig);
+
+      // Torso (Explorer Jacket + High Collar + Chest Harness)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.64, 12), jacketMat);
+      torso.position.y = 0.96;
       torso.castShadow = true;
-      avatarGroup.add(torso);
+      bodyRig.add(torso);
 
-      const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.24), packMat);
-      backpack.position.set(0, 1.0, -0.28);
-      backpack.castShadow = true;
-      avatarGroup.add(backpack);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.14, 12), jacketMat);
+      collar.position.y = 1.3;
+      bodyRig.add(collar);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), suitMat);
-      head.position.y = 1.55;
-      head.castShadow = true;
-      avatarGroup.add(head);
+      // Glowing Jacket Piping & Utility Belt
+      const chestStripe = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.05, 0.34), accentGlowMat);
+      chestStripe.position.set(0, 1.08, 0.02);
+      bodyRig.add(chestStripe);
 
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.22), visorMat);
-      visor.position.set(0, 1.56, 0.19);
-      avatarGroup.add(visor);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.1, 12), gearMat);
+      belt.position.y = 0.65;
+      bodyRig.add(belt);
 
-      const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.38, 4, 8), accentMat);
-      leftArm.position.set(-0.44, 0.95, 0);
-      avatarGroup.add(leftArm);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.06), accentGlowMat);
+      buckle.position.set(0, 0.65, 0.22);
+      bodyRig.add(buckle);
 
-      const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.38, 4, 8), accentMat);
-      rightArm.position.set(0.44, 0.95, 0);
-      avatarGroup.add(rightArm);
+      // Expedition Backpack + Glowing Core + Coiled Rope
+      const backpackGroup = new THREE.Group();
+      backpackGroup.position.set(0, 1.0, -0.25);
+      bodyRig.add(backpackGroup);
 
-      const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 4, 8), packMat);
-      leftLeg.position.set(-0.17, 0.34, 0);
-      avatarGroup.add(leftLeg);
+      const packBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.22), gearMat);
+      packBody.castShadow = true;
+      backpackGroup.add(packBody);
 
-      const rightLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42, 4, 8), packMat);
-      rightLeg.position.set(0.17, 0.34, 0);
-      avatarGroup.add(rightLeg);
+      const packCore = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 12), accentGlowMat);
+      packCore.rotation.z = Math.PI / 2;
+      packCore.position.set(0, 0.12, -0.05);
+      backpackGroup.add(packCore);
 
+      const ropeCoil = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.032, 8, 16), ropeMat);
+      ropeCoil.rotation.y = Math.PI / 2;
+      ropeCoil.position.set(0.21, -0.04, 0.02);
+      backpackGroup.add(ropeCoil);
+
+      // Head Group (Face, Hair, Braid, Goggles, Headset, Helmet)
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.56, 0);
+      bodyRig.add(headGroup);
+
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 18), skinMat);
+      headMesh.castShadow = true;
+      headGroup.add(headMesh);
+
+      // Eyes
+      const eyeGeo = new THREE.SphereGeometry(0.026, 8, 8);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.position.set(-0.075, 0.01, 0.21);
+      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye.position.set(0.075, 0.01, 0.21);
+      headGroup.add(leftEye, rightEye);
+
+      // Explorer Hair & Side Braid
+      const hairGroup = new THREE.Group();
+      headGroup.add(hairGroup);
+
+      const hairCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.245, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        hairMat
+      );
+      hairCap.rotation.x = -0.25;
+      hairGroup.add(hairCap);
+
+      // Spiky hair tufts
+      const tuftOffsets = [
+        [0, 0.24, -0.05, 0.3],
+        [-0.14, 0.2, 0.05, -0.4],
+        [0.14, 0.2, 0.05, 0.4],
+        [0, 0.14, -0.22, -0.6]
+      ];
+      tuftOffsets.forEach(([tx, ty, tz, rz]) => {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 6), hairMat);
+        tuft.position.set(tx, ty, tz);
+        tuft.rotation.z = rz;
+        hairGroup.add(tuft);
+      });
+
+      // Side Braid
+      const braid = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.24, 4, 8), hairMat);
+      braid.position.set(-0.18, -0.14, 0.08);
+      braid.rotation.z = 0.28;
+      hairGroup.add(braid);
+
+      // Forehead Goggles & Glowing Ear Headset
+      const gogglesGroup = new THREE.Group();
+      headGroup.add(gogglesGroup);
+
+      const goggleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.12), gearMat);
+      goggleFrame.position.set(0, 0.13, 0.18);
+      goggleFrame.rotation.x = -0.25;
+      gogglesGroup.add(goggleFrame);
+
+      const goggleLens = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.075, 0.13), accentGlowMat);
+      goggleLens.position.set(0, 0.13, 0.185);
+      goggleLens.rotation.x = -0.25;
+      gogglesGroup.add(goggleLens);
+
+      [-0.24, 0.24].forEach((ex) => {
+        const earCup = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 12), accentGlowMat);
+        earCup.rotation.z = Math.PI / 2;
+        earCup.position.set(ex, 0.02, 0);
+        gogglesGroup.add(earCup);
+      });
+
+      // Astronaut / Diver Full-Face Visor Helmet (toggled by class preset)
+      const fullHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), accentGlowMat);
+      fullHelmet.visible = false;
+      headGroup.add(fullHelmet);
+
+      // Articulated Arms (Pivoted at Shoulders)
+      const leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.31, 1.22, 0);
+      bodyRig.add(leftArmPivot);
+
+      const leftSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), jacketMat);
+      leftSleeve.position.y = -0.15;
+      leftArmPivot.add(leftSleeve);
+
+      const leftForearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.2, 4, 8), skinMat);
+      leftForearm.position.y = -0.36;
+      leftArmPivot.add(leftForearm);
+
+      const leftGlove = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.11), accentGlowMat);
+      leftGlove.position.y = -0.48;
+      leftArmPivot.add(leftGlove);
+
+      const rightArmPivot = new THREE.Group();
+      rightArmPivot.position.set(0.31, 1.22, 0);
+      bodyRig.add(rightArmPivot);
+
+      const rightSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), jacketMat);
+      rightSleeve.position.y = -0.15;
+      rightArmPivot.add(rightSleeve);
+
+      const rightForearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.2, 4, 8), skinMat);
+      rightForearm.position.y = -0.36;
+      rightArmPivot.add(rightForearm);
+
+      const rightGlove = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.11), accentGlowMat);
+      rightGlove.position.y = -0.48;
+      rightArmPivot.add(rightGlove);
+
+      // Handheld Glowing Compass Device
+      const compass = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 12), accentGlowMat);
+      compass.position.set(0, -0.52, 0.08);
+      rightArmPivot.add(compass);
+
+      // Articulated Legs & Glowing-Sole Boots (Pivoted at Hips)
+      function createLeg(offsetX) {
+        const legPivot = new THREE.Group();
+        legPivot.position.set(offsetX, 0.62, 0);
+        bodyRig.add(legPivot);
+
+        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.36, 4, 8), pantsMat);
+        thigh.position.y = -0.22;
+        thigh.castShadow = true;
+        legPivot.add(thigh);
+
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.24), bootMat);
+        boot.position.set(0, -0.48, 0.04);
+        boot.castShadow = true;
+        legPivot.add(boot);
+
+        const bootSole = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.04, 0.25), accentGlowMat);
+        bootSole.position.set(0, -0.56, 0.04);
+        legPivot.add(bootSole);
+
+        return legPivot;
+      }
+
+      const leftLegPivot = createLeg(-0.12);
+      const rightLegPivot = createLeg(0.12);
+
+      // Ground Contact Shadow
       const shadowRing = new THREE.Mesh(
         new THREE.CircleGeometry(0.45, 20),
         new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.35 })
@@ -995,13 +1320,85 @@
       shadowRing.position.y = 0.03;
       avatarGroup.add(shadowRing);
 
+      // Floating Robo-Drone Companion
+      const droneGroup = new THREE.Group();
+      droneGroup.position.set(0.85, 2.0, -0.5);
+      scene.add(droneGroup);
+
+      const droneShell = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), jacketMat);
+      droneGroup.add(droneShell);
+
+      const droneEye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), accentGlowMat);
+      droneEye.position.z = 0.16;
+      droneGroup.add(droneEye);
+
+      const droneRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 8, 20), accentGlowMat);
+      droneRing.rotation.x = Math.PI / 2;
+      droneGroup.add(droneRing);
+
+      let droneEnabled = true;
+
+      // Customization Methods
+      function setCharacterRole(role) {
+        if (role === 'explorer') {
+          jacketMat.color.setHex(0xf1f5f9);
+          pantsMat.color.setHex(0x1e3a5f);
+          hairGroup.visible = true;
+          gogglesGroup.visible = true;
+          fullHelmet.visible = false;
+          ropeCoil.visible = true;
+        } else if (role === 'astronaut') {
+          jacketMat.color.setHex(0xffffff);
+          pantsMat.color.setHex(0xe2e8f0);
+          hairGroup.visible = false;
+          gogglesGroup.visible = false;
+          fullHelmet.visible = true;
+          ropeCoil.visible = false;
+        } else if (role === 'diver') {
+          jacketMat.color.setHex(0x0f172a);
+          pantsMat.color.setHex(0x0f172a);
+          hairGroup.visible = false;
+          gogglesGroup.visible = false;
+          fullHelmet.visible = true;
+          ropeCoil.visible = false;
+        } else if (role === 'robo') {
+          jacketMat.color.setHex(0x64748b);
+          pantsMat.color.setHex(0x334155);
+          hairGroup.visible = false;
+          gogglesGroup.visible = true;
+          fullHelmet.visible = false;
+          ropeCoil.visible = false;
+        }
+      }
+
+      function setAccentColor(hexString) {
+        const c = new THREE.Color(hexString);
+        accentGlowMat.color.copy(c);
+        accentGlowMat.emissive.copy(c);
+      }
+
+      function setDroneEnabled(enabled) {
+        droneEnabled = enabled;
+        droneGroup.visible = enabled && walkModeActive;
+      }
+
+      // Movement & Emote State
       const moveInput = { x: 0, y: 0 };
       const keys = {};
       let verticalVelocity = 0;
       let isGrounded = true;
       let walkCycle = 0;
       let walkModeActive = true;
+      let activeEmote = null;
+      let emoteTimer = 0;
 
+      function triggerEmote(type) {
+        if (!walkModeActive) return;
+        activeEmote = type;
+        emoteTimer = type === 'wave' ? 1.8 : 2.6;
+      }
+
+      // Multi-touch Joystick Setup
       const joystickZone = document.getElementById('joystick-zone');
       const joystickBase = document.getElementById('joystick-base');
       const joystickStick = document.getElementById('joystick-stick');
@@ -1083,7 +1480,7 @@
 
       function triggerJump() {
         if (isGrounded && walkModeActive) {
-          verticalVelocity = 7.2;
+          verticalVelocity = 7.4;
           isGrounded = false;
         }
       }
@@ -1107,10 +1504,11 @@
       function setWalkMode(enabled) {
         walkModeActive = enabled;
         avatarGroup.visible = enabled;
+        droneGroup.visible = enabled && droneEnabled;
         const controlsEl = document.getElementById('walk-controls');
         if (enabled) {
           controlsEl.classList.remove('hidden');
-          controls.minDistance = 4;
+          controls.minDistance = 3.5;
           controls.maxDistance = 24;
           controls.target.set(
             avatarGroup.position.x,
@@ -1142,10 +1540,11 @@
           inputZ /= mag;
         }
 
-        const moveSpeed = 7.5;
+        const moveSpeed = 7.6;
         const isMoving = mag > 0.08;
 
         if (isMoving) {
+          activeEmote = null;
           const forward = new THREE.Vector3();
           camera.getWorldDirection(forward);
           forward.y = 0;
@@ -1183,21 +1582,47 @@
           while (diff > Math.PI) diff -= Math.PI * 2;
           avatarGroup.rotation.y += diff * Math.min(1, dt * 12);
 
+          // Walking Limb Swing
           walkCycle += dt * 11;
           const swing = Math.sin(walkCycle) * 0.65;
-          leftLeg.rotation.x = swing;
-          rightLeg.rotation.x = -swing;
-          leftArm.rotation.x = -swing * 0.8;
-          rightArm.rotation.x = swing * 0.8;
+          leftLegPivot.rotation.x = swing;
+          rightLegPivot.rotation.x = -swing;
+          leftArmPivot.rotation.x = -swing * 0.75;
+          leftArmPivot.rotation.z = 0;
+          rightArmPivot.rotation.x = swing * 0.5 - 0.35; // Holds compass forward slightly
+          rightArmPivot.rotation.z = 0;
+          bodyRig.position.y = Math.abs(Math.sin(walkCycle)) * 0.04;
+          bodyRig.rotation.y = 0;
+        } else if (activeEmote && emoteTimer > 0) {
+          emoteTimer -= dt;
+          if (activeEmote === 'wave') {
+            rightArmPivot.rotation.z = -2.4 + Math.sin(elapsed * 14) * 0.35;
+            rightArmPivot.rotation.x = -0.2;
+            leftArmPivot.rotation.x *= 0.85;
+            leftLegPivot.rotation.x *= 0.85;
+            rightLegPivot.rotation.x *= 0.85;
+          } else if (activeEmote === 'dance') {
+            bodyRig.position.y = Math.abs(Math.sin(elapsed * 10)) * 0.14;
+            bodyRig.rotation.y = Math.sin(elapsed * 5) * 0.45;
+            leftArmPivot.rotation.z = 1.6 + Math.sin(elapsed * 10) * 0.5;
+            rightArmPivot.rotation.z = -1.6 - Math.sin(elapsed * 10) * 0.5;
+            leftLegPivot.rotation.x = Math.sin(elapsed * 10) * 0.35;
+            rightLegPivot.rotation.x = -Math.sin(elapsed * 10) * 0.35;
+          }
+          if (emoteTimer <= 0) activeEmote = null;
         } else {
-          leftLeg.rotation.x *= 0.85;
-          rightLeg.rotation.x *= 0.85;
-          leftArm.rotation.x *= 0.85;
-          rightArm.rotation.x *= 0.85;
-          torso.position.y = 0.95 + Math.sin(elapsed * 2.5) * 0.02;
-          head.position.y = 1.55 + Math.sin(elapsed * 2.5) * 0.02;
+          // Idle stance (holding compass)
+          leftLegPivot.rotation.x *= 0.85;
+          rightLegPivot.rotation.x *= 0.85;
+          leftArmPivot.rotation.x *= 0.85;
+          leftArmPivot.rotation.z *= 0.85;
+          rightArmPivot.rotation.z *= 0.85;
+          rightArmPivot.rotation.x += (-0.55 - rightArmPivot.rotation.x) * 0.15;
+          bodyRig.rotation.y *= 0.85;
+          bodyRig.position.y = Math.sin(elapsed * 2.5) * 0.025;
         }
 
+        // Gravity & Ground Elevation
         const groundY = Math.max(0.05, getTerrainHeight(avatarGroup.position.x, avatarGroup.position.z));
         verticalVelocity -= 18.5 * dt;
         avatarGroup.position.y += verticalVelocity * dt;
@@ -1206,6 +1631,18 @@
           avatarGroup.position.y = groundY;
           verticalVelocity = 0;
           isGrounded = true;
+        }
+
+        // Smoothly follow avatar with Robo-Drone companion
+        if (droneEnabled) {
+          const desiredDronePos = new THREE.Vector3(
+            avatarGroup.position.x + Math.cos(avatarGroup.rotation.y) * 0.85,
+            avatarGroup.position.y + 1.95 + Math.sin(elapsed * 3.2) * 0.14,
+            avatarGroup.position.z - Math.sin(avatarGroup.rotation.y) * 0.85
+          );
+          droneGroup.position.lerp(desiredDronePos, Math.min(1, dt * 6));
+          droneGroup.rotation.y = avatarGroup.rotation.y;
+          droneRing.rotation.z = elapsed * 4;
         }
 
         const desiredTargetY = avatarGroup.position.y + 1.3;
@@ -1217,12 +1654,16 @@
       return {
         update,
         setWalkMode,
-        isWalkMode: () => walkModeActive
+        isWalkMode: () => walkModeActive,
+        setCharacterRole,
+        setAccentColor,
+        setDroneEnabled,
+        triggerEmote
       };
     }
 
     // ==========================================
-    // 4. MAIN SCENE, CONTROLS & UI STATE
+    // 4. MAIN SCENE, CONTROLS & UI BINDINGS
     // ==========================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
@@ -1235,7 +1676,7 @@
       0.1,
       300
     );
-    camera.position.set(0, 7.5, 22);
+    camera.position.set(0, 7.2, 21);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1265,7 +1706,7 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.maxPolarAngle = Math.PI * 0.47;
-    controls.minDistance = 4;
+    controls.minDistance = 3.5;
     controls.maxDistance = 24;
     controls.target.set(0, 2.2, 12);
 
@@ -1273,6 +1714,7 @@
     const tower = buildTower(scene);
     const avatar = createAvatarController(scene, camera, controls);
 
+    // Camera Presets
     const CAMERA_PRESETS = {
       overview: { pos: [0, 32, 46], target: [0, 4, 0] },
       tower: { pos: [12, 11, 15], target: [0, 7.5, 2] },
@@ -1308,11 +1750,11 @@
       if (walkEnabled) {
         modeToggleBtn.classList.add('active');
         modeIcon.textContent = '🚶';
-        modeLabel.textContent = 'Walk Mode';
+        modeLabel.textContent = 'Walk';
       } else {
         modeToggleBtn.classList.remove('active');
         modeIcon.textContent = '🚁';
-        modeLabel.textContent = 'Drone View';
+        modeLabel.textContent = 'Drone';
       }
       updateHudStats();
     }
@@ -1327,6 +1769,51 @@
       });
     });
 
+    // Character Customizer UI
+    const customizeBtn = document.getElementById('customize-btn');
+    const customizerPanel = document.getElementById('customizer-panel');
+    const closeCustomizerBtn = document.getElementById('close-customizer-btn');
+    const droneToggleBtn = document.getElementById('drone-toggle-btn');
+    let droneOn = true;
+
+    customizeBtn.addEventListener('click', () => {
+      customizerPanel.classList.toggle('hidden');
+      if (!avatar.isWalkMode()) setMode(true);
+    });
+
+    closeCustomizerBtn.addEventListener('click', () => {
+      customizerPanel.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.role-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        avatar.setCharacterRole(btn.dataset.role);
+        showToast(`Equipped ${btn.textContent.trim()}`);
+      });
+    });
+
+    document.querySelectorAll('.swatch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        avatar.setAccentColor(btn.dataset.color);
+      });
+    });
+
+    droneToggleBtn.addEventListener('click', () => {
+      droneOn = !droneOn;
+      droneToggleBtn.textContent = droneOn ? 'ON' : 'OFF';
+      droneToggleBtn.classList.toggle('active', droneOn);
+      avatar.setDroneEnabled(droneOn);
+    });
+
+    // Emote Buttons
+    document.getElementById('wave-btn').addEventListener('click', () => avatar.triggerEmote('wave'));
+    document.getElementById('dance-btn').addEventListener('click', () => avatar.triggerEmote('dance'));
+
+    // Raycasting for Tapping Flats
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -1350,6 +1837,7 @@
       }
     });
 
+    // Flat Modal Logic
     const flatModal = document.getElementById('flat-modal');
     const closeModalBtn = document.getElementById('close-modal-btn');
     const flatFloorTag = document.getElementById('flat-floor-tag');
@@ -1370,13 +1858,13 @@
       toastEl.textContent = msg;
       toastEl.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
     }
 
     function updateHudStats() {
       const stats = tower.getStats();
       const modeStr = avatar.isWalkMode() ? 'Walk Mode' : 'Drone View';
-      statusText.textContent = `${stats.available}/${stats.total} Flats Available • ${modeStr}`;
+      statusText.textContent = `${stats.available}/${stats.total} Flats • ${modeStr}`;
     }
 
     function openFlatModal(flatData) {
