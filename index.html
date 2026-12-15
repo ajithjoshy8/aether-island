@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aether Island — 3D Virtual World</title>
+  <!-- Tailwind CSS for sleek glassmorphism mobile-first UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    /* Custom scrollbar for horizontal preset bar on tiny screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth slide-up sheet */
+    #flat-sheet {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    #flat-sheet.closed {
+      transform: translateY(115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #flat-sheet.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Floating HUD Bar -->
+  <header id="hud-top" class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-center justify-between gap-2 pointer-events-none transition-opacity duration-300">
+    <!-- Island Brand & Live Counter -->
+    <div class="glass rounded-2xl px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-400 to-cyan-400 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-md">
+        🏝️
+      </div>
+      <div>
+        <h1 class="text-white font-bold text-sm sm:text-base leading-tight tracking-tight">Aether Island</h1>
+        <div class="flex items-center gap-2 text-[11px] sm:text-xs text-slate-300 mt-0.5">
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="claimed-count">0</span> Claimed
+          </span>
+          <span class="text-slate-500">•</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="available-count">24</span> Open
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Controls (Help Tip & HUD Toggle) -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-help" aria-label="Controls Guide" class="glass rounded-2xl p-2.5 text-slate-200 hover:text-white active:scale-95 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+      <button id="btn-toggle-hud" aria-label="Toggle HUD" class="glass rounded-2xl px-3 py-2.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 transition flex items-center gap-1.5">
+        <svg id="icon-eye" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span id="hud-toggle-label">Hide UI</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Restore UI Pill (Shown only when HUD is hidden) -->
+  <button id="btn-restore-hud" class="hidden fixed top-3 right-3 z-30 glass rounded-full px-3.5 py-2 text-xs font-semibold text-white shadow-lg active:scale-95 transition flex items-center gap-1.5">
+    <span>👁️ Show UI</span>
+  </button>
+
+  <!-- Interactive Toast / Notification Banner -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 glass rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-white opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]">
+    Tap any glowing flat on the Residents' Tower to inspect or claim it!
+  </div>
+
+  <!-- Bottom Camera Presets Dock -->
+  <nav id="hud-bottom" class="fixed bottom-4 left-0 right-0 z-20 px-3 flex justify-center pointer-events-none transition-opacity duration-300">
+    <div class="glass rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pointer-events-auto">
+      <button data-preset="overview" class="preset-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 shadow transition whitespace-nowrap">
+        🌍 Overview
+      </button>
+      <button data-preset="tower" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition whitespace-nowrap">
+        🏢 Tower
+      </button>
+      <button data-preset="volcano" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition whitespace-nowrap">
+        🌋 Volcano
+      </button>
+      <button data-preset="waterfall" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition whitespace-nowrap">
+        💧 Waterfall
+      </button>
+      <button data-preset="mountain" class="preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition whitespace-nowrap">
+        🏔️ Peak
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet Modal for Claiming / Inspecting a Flat -->
+  <section id="flat-sheet" class="closed fixed bottom-0 left-0 right-0 sm:left-auto sm:right-6 sm:bottom-20 sm:w-96 z-30 glass rounded-t-3xl sm:rounded-3xl p-5 text-white shadow-2xl">
+    <!-- Drag Handle (Mobile visual cue) -->
+    <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3 sm:hidden"></div>
+
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="sheet-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            Available
+          </span>
+          <span id="sheet-floor" class="text-xs text-slate-400 font-medium">Floor 1</span>
+        </div>
+        <h2 id="sheet-title" class="text-xl font-extrabold tracking-tight mt-1">Flat 101</h2>
+        <p id="sheet-view" class="text-xs text-slate-300 mt-0.5">🌅 Ocean & Beachfront View</p>
+      </div>
+      <button id="btn-close-sheet" aria-label="Close" class="w-8 h-8 rounded-full glass-light flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition">
+        ✕
+      </button>
+    </div>
+
+    <div class="h-px bg-white/10 my-4"></div>
+
+    <!-- State A: Available Flat -> Claim Form -->
+    <form id="claim-form" class="space-y-3">
+      <label class="block text-xs font-medium text-slate-300" for="resident-name">
+        Claim this residence for free on Aether Island:
+      </label>
+      <input
+        id="resident-name"
+        type="text"
+        maxlength="22"
+        placeholder="Enter your name or handle..."
+        autocomplete="off"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 transition"
+      />
+      <button
+        type="submit"
+        class="w-full py-3 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 active:scale-[0.99] transition shadow-lg"
+      >
+        ✨ Claim Flat Now
+      </button>
+    </form>
+
+    <!-- State B: Already Claimed Flat -> Resident Details -->
+    <div id="claimed-info" class="hidden space-y-3">
+      <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 flex items-center gap-3">
+        <div id="owner-avatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-extrabold text-base shrink-0">
+          D
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-amber-300/90 font-semibold">Resident Owner</p>
+          <p id="owner-name" class="text-base font-bold text-white truncate">Dev</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>Status: <strong class="text-amber-300">Occupied</strong></span>
+        <button id="btn-vacate" type="button" class="text-rose-400 hover:text-rose-300 underline font-medium hidden">
+          Release my flat
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Controls Help Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 text-white space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">🏝️ Explore Aether Island</h3>
+        <button id="btn-close-help" class="w-8 h-8 rounded-full glass-light flex items-center justify-center text-slate-300">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+        <li class="flex items-center gap-2.5"><span class="text-base">👆</span> <span><strong>1-Finger Drag / Mouse:</strong> Orbit around the island</span></li>
+        <li class="flex items-center gap-2.5"><span class="text-base">🤏</span> <span><strong>Pinch / Scroll:</strong> Zoom in & out smoothly</span></li>
+        <li class="flex items-center gap-2.5"><span class="text-base">🏢</span> <span><strong>Tap Any Flat:</strong> Inspect views & claim your apartment</span></li>
+        <li class="flex items-center gap-2.5"><span class="text-base">🧭</span> <span><strong>Bottom Bar:</strong> Jump straight to the Tower, Volcano, Waterfall, or Snow Peak</span></li>
+      </ul>
+      <button id="btn-got-it" class="w-full py-2.5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400">
+        Start Exploring
+      </button>
+    </div>
+  </div>
+
+  <!-- Three.js & OrbitControls via ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ==========================================
+    // 1. PERSISTENT STATE & INITIAL RESIDENTS
+    // ==========================================
+    const STORAGE_KEY = 'aether_island_flats_v1';
+    const USER_OWNED_KEY = 'aether_island_my_flats_v1';
+
+    const DEFAULT_CLAIMS = {
+      '601': 'Dev (Founder)',
+      '503': 'Aria Sky',
+      '302': 'Rohan_99',
+      '204': 'NovaBuilder'
+    };
+
+    let claimedFlats = {};
+    let myOwnedFlats = [];
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      claimedFlats = saved ? JSON.parse(saved) : { ...DEFAULT_CLAIMS };
+      const savedMine = localStorage.getItem(USER_OWNED_KEY);
+      myOwnedFlats = savedMine ? JSON.parse(savedMine) : [];
+    } catch (e) {
+      claimedFlats = { ...DEFAULT_CLAIMS };
+      myOwnedFlats = [];
+    }
+
+    function saveClaims() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(claimedFlats));
+        localStorage.setItem(USER_OWNED_KEY, JSON.stringify(myOwnedFlats));
+      } catch (e) {
+        // Ignore storage errors in private browsing
+      }
+    }
+
+    // ==========================================
+    // 2. THREE.JS SCENE, RENDERER & CAMERA SETUP
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7dd3fc);
+    scene.fog = new THREE.FogExp2(0x93c5fd, 0.0042);
+
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      window.innerWidth / window.innerHeight,
+      0.5,
+      500
+    );
+    camera.position.set(46, 34, 52);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    // Cap pixelRatio at 2 for crisp visuals without overheating mobile GPUs
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    // Smooth Mobile & Desktop OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.46; // Prevent dipping beneath ocean
+    controls.minDistance = 12;
+    controls.maxDistance = 115;
+    controls.target.set(0, 7, 0);
+
+    // ==========================================
+    // 3. LIGHTING & ATMOSPHERE
+    // ==========================================
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x3b6e52, 0.85);
+    hemiLight.position.set(0, 50, 0);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
+    sunLight.position.set(42, 62, 35);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 160;
+    const d = 45;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Warm lava point light inside the volcano crater
+    const lavaLight = new THREE.PointLight(0xff5500, 3.5, 28);
+    lavaLight.position.set(-16, 15, -10);
+    scene.add(lavaLight);
+
+    // ==========================================
+    // 4. ANIMATED OCEAN & STYLISED ISLAND TERRAIN
+    // ==========================================
+    // Shimmering Ocean Plane
+    const oceanGeo = new THREE.PlaneGeometry(360, 360, 48, 48);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const oceanPos = oceanGeo.attributes.position;
+    const oceanBaseY = new Float32Array(oceanPos.count);
+    for (let i = 0; i < oceanPos.count; i++) {
+      oceanBaseY[i] = oceanPos.getY(i);
+    }
+
+    const oceanMat = new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.22,
+      roughness: 0.22,
+      metalness: 0.35,
+      flatShading: true
+    });
+    const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+    ocean.receiveShadow = true;
+    scene.add(ocean);
+
+    // Shallow turquoise reef ring around the island
+    const reefGeo = new THREE.CylinderGeometry(28.5, 33, 0.4, 36);
+    const reefMat = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      transparent: true,
+      opacity: 0.55,
+      roughness: 0.3
+    });
+    const reef = new THREE.Mesh(reefGeo, reefMat);
+    reef.position.y = 0.05;
+    scene.add(reef);
+
+    // Sandy Beach Base
+    const beachGeo = new THREE.CylinderGeometry(24.5, 28.2, 1.5, 32);
+    const beachMat = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      roughness: 0.85,
+      flatShading: true
+    });
+    const beach = new THREE.Mesh(beachGeo, beachMat);
+    beach.position.y = 0.75;
+    beach.receiveShadow = true;
+    beach.castShadow = true;
+    scene.add(beach);
+
+    // Lush Green Island Grass Plateau
+    const grassGeo = new THREE.CylinderGeometry(20.5, 23.8, 1.8, 28);
+    const grassMat = new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      roughness: 0.8,
+      flatShading: true
+    });
+    const grass = new THREE.Mesh(grassGeo, grassMat);
+    grass.position.y = 2.1;
+    grass.receiveShadow = true;
+    grass.castShadow = true;
+    scene.add(grass);
+
+    // Elevated Plaza Deck for the Residents' Tower
+    const plazaGeo = new THREE.CylinderGeometry(8.2, 9.2, 0.8, 24);
+    const plazaMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.6
+    });
+    const plaza = new THREE.Mesh(plazaGeo, plazaMat);
+    plaza.position.set(1.5, 3.2, 2.5);
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+
+    // ==========================================
+    // 5. LANDMARKS: VOLCANO, SNOW MOUNTAIN & WATERFALL
+    // ==========================================
+    // --- A. Rocky Volcano with Glowing Lava Crater ---
+    const volcanoGroup = new THREE.Group();
+    volcanoGroup.position.set(-15, 2.8, -8);
+
+    const volcanoBodyGeo = new THREE.CylinderGeometry(2.6, 8.8, 12, 14);
+    const volcanoBodyMat = new THREE.MeshStandardMaterial({
+      color: 0x44403c,
+      roughness: 0.92,
+      flatShading: true
+    });
+    const volcanoBody = new THREE.Mesh(volcanoBodyGeo, volcanoBodyMat);
+    volcanoBody.position.y = 5.5;
+    volcanoBody.castShadow = true;
+    volcanoBody.receiveShadow = true;
+    volcanoGroup.add(volcanoBody);
+
+    // Glowing Lava Pool inside Crater
+    const lavaGeo = new THREE.CylinderGeometry(2.3, 2.0, 0.6, 14);
+    const lavaMat = new THREE.MeshStandardMaterial({
+      color: 0xff4500,
+      emissive: 0xff5500,
+      emissiveIntensity: 2.2,
+      roughness: 0.4
+    });
+    const lavaPool = new THREE.Mesh(lavaGeo, lavaMat);
+    lavaPool.position.y = 11.3;
+    volcanoGroup.add(lavaPool);
+
+    // Lava Smoke / Ember Particles
+    const smokeParticles = [];
+    const smokeGeo = new THREE.DodecahedronGeometry(0.65, 0);
+    const smokeMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      transparent: true,
+      opacity: 0.55,
+      flatShading: true
+    });
+    for (let i = 0; i < 8; i++) {
+      const puff = new THREE.Mesh(smokeGeo, smokeMat);
+      puff.userData = {
+        offset: i * 0.9,
+        speed: 1.4 + Math.random() * 0.6,
+        driftX: (Math.random() - 0.5) * 1.4,
+        driftZ: (Math.random() - 0.5) * 1.4
+      };
+      volcanoGroup.add(puff);
+      smokeParticles.push(puff);
+    }
+    scene.add(volcanoGroup);
+
+    // --- B. Snow-Capped Mountain & Waterfall ---
+    const mountainGroup = new THREE.Group();
+    mountainGroup.position.set(12, 2.8, -11);
+
+    // Lower rocky cliff
+    const cliffGeo = new THREE.ConeGeometry(8.2, 15, 11);
+    const cliffMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.88,
+      flatShading: true
+    });
+    const cliff = new THREE.Mesh(cliffGeo, cliffMat);
+    cliff.position.y = 7.2;
+    cliff.castShadow = true;
+    cliff.receiveShadow = true;
+    mountainGroup.add(cliff);
+
+    // Snow Cap
+    const snowGeo = new THREE.ConeGeometry(4.2, 7.6, 11);
+    const snowMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.45,
+      flatShading: true
+    });
+    const snowCap = new THREE.Mesh(snowGeo, snowMat);
+    snowCap.position.y = 11.1;
+    snowCap.castShadow = true;
+    mountainGroup.add(snowCap);
+
+    // Secondary smaller peak
+    const subPeak = new THREE.Mesh(
+      new THREE.ConeGeometry(5.2, 10, 9),
+      cliffMat
+    );
+    subPeak.position.set(-5.2, 4.8, 2.5);
+    subPeak.castShadow = true;
+    mountainGroup.add(subPeak);
+
+    // Cascading Waterfall Stream
+    const fallGeo = new THREE.BoxGeometry(2.2, 10.2, 0.7);
+    const fallMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.45,
+      roughness: 0.15
+    });
+    const waterfallMesh = new THREE.Mesh(fallGeo, fallMat);
+    waterfallMesh.position.set(0.5, 4.9, 4.6);
+    waterfallMesh.rotation.x = 0.38;
+    mountainGroup.add(waterfallMesh);
+
+    // Lagoon Pool at bottom of waterfall
+    const lagoonGeo = new THREE.CylinderGeometry(4.2, 4.5, 0.35, 20);
+    const lagoonMat = new THREE.MeshStandardMaterial({
+      color: 0x06b6d4,
+      emissive: 0x0891b2,
+      emissiveIntensity: 0.35,
+      roughness: 0.15
+    });
+    const lagoon = new THREE.Mesh(lagoonGeo, lagoonMat);
+    lagoon.position.set(0.8, 0.25, 7.4);
+    mountainGroup.add(lagoon);
+
+    // Animated Waterfall Foam Drops
+    const foamDrops = [];
+    const foamGeo = new THREE.BoxGeometry(0.45, 0.45, 0.45);
+    const foamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+    for (let i = 0; i < 14; i++) {
+      const drop = new THREE.Mesh(foamGeo, foamMat);
+      drop.userData = {
+        phase: Math.random() * Math.PI * 2,
+        xOff: (Math.random() - 0.5) * 1.7
+      };
+      mountainGroup.add(drop);
+      foamDrops.push(drop);
+    }
+
+    scene.add(mountainGroup);
+
+    // ==========================================
+    // 6. PALM TREES, ROCKS & FLOATING CLOUDS
+    // ==========================================
+    function createPalmTree(x, z, scale = 1, rotY = 0) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 2.8, z);
+      tree.scale.setScalar(scale);
+      tree.rotation.y = rotY;
+
+      // Curved segmented trunk
+      const trunkMat = new THREE.MeshStandardMaterial({
+        color: 0x92400e,
+        roughness: 0.9,
+        flatShading: true
+      });
+      for (let i = 0; i < 4; i++) {
+        const seg = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24 - i * 0.02, 0.3 - i * 0.02, 1.3, 7),
+          trunkMat
+        );
+        seg.position.set(i * 0.14, 0.6 + i * 1.15, 0);
+        seg.rotation.z = -0.09 * i;
+        seg.castShadow = true;
+        tree.add(seg);
+      }
+
+      // Palm fronds
+      const leafMat = new THREE.MeshStandardMaterial({
+        color: 0x16a34a,
+        roughness: 0.7,
+        flatShading: true
+      });
+      for (let i = 0; i < 5; i++) {
+        const frond = new THREE.Mesh(
+          new THREE.ConeGeometry(0.65, 2.6, 5),
+          leafMat
+        );
+        const angle = (i / 5) * Math.PI * 2;
+        frond.position.set(0.45 + Math.cos(angle) * 0.9, 4.7, Math.sin(angle) * 0.9);
+        frond.rotation.z = Math.cos(angle) * 1.1;
+        frond.rotation.x = -Math.sin(angle) * 1.1;
+        frond.castShadow = true;
+        tree.add(frond);
+      }
+      scene.add(tree);
+    }
+
+    const palmCoords = [
+      [-14, 10, 1.05, 0.4],
+      [-11, 14, 0.85, 1.8],
+      [-5, 17, 1.1, 2.5],
+      [9, 15, 0.95, 0.9],
+      [15, 9, 1.15, 3.1],
+      [18, 2, 0.9, 1.2],
+      [-19, 3, 1.0, 2.1],
+      [3, -17, 0.95, 0.6]
+    ];
+    palmCoords.forEach(([x, z, s, r]) => createPalmTree(x, z, s, r));
+
+    // Coastal Boulders
+    const rockGeo = new THREE.DodecahedronGeometry(1.1, 0);
+    const rockMat = new THREE.MeshStandardMaterial({
+      color: 0x78716c,
+      roughness: 0.9,
+      flatShading: true
+    });
+    const rockCoords = [
+      [-21, 7, 1.3],
+      [19, 11, 1.1],
+      [21, -5, 1.5],
+      [-9, -18, 1.2],
+      [13, 17, 0.9]
+    ];
+    rockCoords.forEach(([x, z, s]) => {
+      const rock = new THREE.Mesh(rockGeo, rockMat);
+      rock.position.set(x, 1.9, z);
+      rock.scale.set(s, s * 0.7, s * 0.9);
+      rock.rotation.set(Math.random(), Math.random(), 0);
+      rock.castShadow = true;
+      rock.receiveShadow = true;
+      scene.add(rock);
+    });
+
+    // Stylized Low-Poly Clouds
+    const clouds = [];
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.9,
+      flatShading: true
+    });
+    function createCloud(x, y, z, scale) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.scale.setScalar(scale);
+      const puffs = [
+        [0, 0, 0, 2.2],
+        [1.8, -0.2, 0.3, 1.6],
+        [-1.7, -0.3, -0.2, 1.5],
+        [0.6, 0.7, -0.3, 1.4]
+      ];
+      puffs.forEach(([px, py, pz, r]) => {
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), cloudMat);
+        m.position.set(px, py, pz);
+        g.add(m);
+      });
+      scene.add(g);
+      clouds.push({ mesh: g, speed: 0.35 + Math.random() * 0.35 });
+    }
+    createCloud(-24, 32, -18, 1.2);
+    createCloud(22, 35, -14, 1.0);
+    createCloud(8, 33, 24, 1.15);
+    createCloud(-18, 30, 18, 0.9);
+
+    // ==========================================
+    // 7. CENTRAL 'RESIDENTS' TOWER' (24 INTERACTIVE FLATS)
+    // ==========================================
+    const towerGroup = new THREE.Group();
+    towerGroup.position.set(1.5, 3.6, 2.5);
+    scene.add(towerGroup);
+
+    // Central Elevator Core
+    const FLOORS = 6;
+    const FLOOR_HEIGHT = 2.45;
+    const coreHeight = FLOORS * FLOOR_HEIGHT + 0.8;
+    const coreMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, coreHeight, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+    );
+    coreMesh.position.y = coreHeight / 2;
+    coreMesh.castShadow = true;
+    coreMesh.receiveShadow = true;
+    towerGroup.add(coreMesh);
+
+    // Architectural Rooftop Crown & Beacon
+    const roofCrown = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 0.55, 6.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+    );
+    roofCrown.position.y = coreHeight + 0.25;
+    roofCrown.castShadow = true;
+    towerGroup.add(roofCrown);
+
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.35, 3.4, 8),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.2 })
+    );
+    spire.position.y = coreHeight + 2.1;
+    towerGroup.add(spire);
+
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 12, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 2.5
+      })
+    );
+    beacon.position.y = coreHeight + 3.9;
+    towerGroup.add(beacon);
+
+    // Interactive Flat Units (6 floors x 4 units per floor = 24 flats)
+    const flatMeshes = [];
+    const flatRegistry = {}; // Map flatId -> metadata & mesh
+
+    const VIEW_DIRECTIONS = [
+      { code: '01', dx: 1.85, dz: 1.85, view: '🌅 Sunrise Ocean & Lagoon View' },
+      { code: '02', dx: -1.85, dz: 1.85, view: '🏖️ South Beach & Palm Cove View' },
+      { code: '03', dx: -1.85, dz: -1.85, view: '🌋 Glowing Volcano Crater View' },
+      { code: '04', dx: 1.85, dz: -1.85, view: '🏔️ Snow Peak & Waterfall View' }
+    ];
+
+    const unitGeo = new THREE.BoxGeometry(2.75, 1.95, 2.75);
+    const balconyGeo = new THREE.BoxGeometry(3.05, 0.22, 3.05);
+    const balconyMat = new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.5
+    });
+
+    for (let floor = 1; floor <= FLOORS; floor++) {
+      const yPos = (floor - 1) * FLOOR_HEIGHT + 1.35;
+
+      VIEW_DIRECTIONS.forEach((dir) => {
+        const flatId = `${floor}${dir.code}`;
+        const isClaimed = Boolean(claimedFlats[flatId]);
+
+        const unitMat = new THREE.MeshStandardMaterial({
+          color: isClaimed ? 0xf59e0b : 0x38bdf8,
+          emissive: isClaimed ? 0xd97706 : 0x0284c7,
+          emissiveIntensity: isClaimed ? 0.55 : 0.35,
+          roughness: 0.22,
+          metalness: 0.15
+        });
+
+        const unitMesh = new THREE.Mesh(unitGeo, unitMat);
+        unitMesh.position.set(dir.dx, yPos, dir.dz);
+        unitMesh.castShadow = true;
+        unitMesh.receiveShadow = true;
+
+        // Balcony slab beneath each apartment unit
+        const balcony = new THREE.Mesh(balconyGeo, balconyMat);
+        balcony.position.set(dir.dx, yPos - 1.02, dir.dz);
+        balcony.castShadow = true;
+        balcony.receiveShadow = true;
+        towerGroup.add(balcony);
+
+        // Store flat metadata on mesh for Raycasting
+        unitMesh.userData = {
+          flatId,
+          floor,
+          view: dir.view
+        };
+
+        towerGroup.add(unitMesh);
+        flatMeshes.push(unitMesh);
+        flatRegistry[flatId] = unitMesh;
+      });
+    }
+
+    let selectedFlatId = null;
+
+    function refreshAllFlatVisuals() {
+      let claimedCounter = 0;
+      const total = flatMeshes.length;
+
+      flatMeshes.forEach((mesh) => {
+        const id = mesh.userData.flatId;
+        const isClaimed = Boolean(claimedFlats[id]);
+        const isSelected = id === selectedFlatId;
+
+        if (isClaimed) claimedCounter++;
+
+        if (isSelected) {
+          mesh.material.color.setHex(0x34d399);
+          mesh.material.emissive.setHex(0x10b981);
+          mesh.material.emissiveIntensity = 0.95;
+          mesh.scale.setScalar(1.06);
+        } else if (isClaimed) {
+          mesh.material.color.setHex(0xf59e0b);
+          mesh.material.emissive.setHex(0xd97706);
+          mesh.material.emissiveIntensity = 0.55;
+          mesh.scale.setScalar(1.0);
+        } else {
+          mesh.material.color.setHex(0x38bdf8);
+          mesh.material.emissive.setHex(0x0284c7);
+          mesh.material.emissiveIntensity = 0.32;
+          mesh.scale.setScalar(1.0);
+        }
+      });
+
+      document.getElementById('claimed-count').textContent = claimedCounter;
+      document.getElementById('available-count').textContent = total - claimedCounter;
+    }
+
+    refreshAllFlatVisuals();
+
+    // ==========================================
+    // 8. CAMERA PRESETS & SMOOTH TWEENING
+    // ==========================================
+    const CAMERA_PRESETS = {
+      overview: { pos: new THREE.Vector3(46, 34, 52), target: new THREE.Vector3(0, 7, 0) },
+      tower: { pos: new THREE.Vector3(21, 16, 23), target: new THREE.Vector3(1.5, 10.5, 2.5) },
+      volcano: { pos: new THREE.Vector3(-32, 22, 12), target: new THREE.Vector3(-15, 11, -8) },
+      waterfall: { pos: new THREE.Vector3(28, 17, 12), target: new THREE.Vector3(12, 9, -6) },
+      mountain: { pos: new THREE.Vector3(30, 26, -28), target: new THREE.Vector3(12, 12, -11) }
+    };
+
+    let cameraTween = null;
+
+    function flyToPreset(name) {
+      const preset = CAMERA_PRESETS[name];
+      if (!preset) return;
+
+      cameraTween = {
+        startPos: camera.position.clone(),
+        endPos: preset.pos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: preset.target.clone(),
+        progress: 0
+      };
+
+      // Update active button styling
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        if (btn.dataset.preset === name) {
+          btn.classList.add('active', 'text-slate-950', 'bg-gradient-to-r', 'from-emerald-400', 'to-cyan-400', 'shadow');
+          btn.classList.remove('text-slate-200', 'hover:bg-white/10');
+        } else {
+          btn.classList.remove('active', 'text-slate-950', 'bg-gradient-to-r', 'from-emerald-400', 'to-cyan-400', 'shadow');
+          btn.classList.add('text-slate-200', 'hover:bg-white/10');
+        }
+      });
+    }
+
+    // Cancel camera tween if user grabs the screen manually
+    controls.addEventListener('start', () => {
+      cameraTween = null;
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        flyToPreset(btn.dataset.preset);
+      });
+    });
+
+    // ==========================================
+    // 9. RAYCASTING (TAP / CLICK TO INSPECT FLATS)
+    // ==========================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+    let downTime = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      downTime = performance.now();
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      const elapsed = performance.now() - downTime;
+
+      // Only trigger selection on clean tap/click (not drag)
+      if (dist < 10 && elapsed < 450) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(flatMeshes, false);
+
+        if (hits.length > 0) {
+          const hitFlat = hits[0].object;
+          openFlatSheet(hitFlat.userData);
+        }
+      }
+    });
+
+    // ==========================================
+    // 10. BOTTOM SHEET UI & CLAIM LOGIC
+    // ==========================================
+    const flatSheet = document.getElementById('flat-sheet');
+    const sheetBadge = document.getElementById('sheet-badge');
+    const sheetFloor = document.getElementById('sheet-floor');
+    const sheetTitle = document.getElementById('sheet-title');
+    const sheetView = document.getElementById('sheet-view');
+    const claimForm = document.getElementById('claim-form');
+    const residentInput = document.getElementById('resident-name');
+    const claimedInfo = document.getElementById('claimed-info');
+    const ownerNameEl = document.getElementById('owner-name');
+    const ownerAvatarEl = document.getElementById('owner-avatar');
+    const btnVacate = document.getElementById('btn-vacate');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.style.opacity = '0';
+      }, 3200);
+    }
+
+    function openFlatSheet(meta) {
+      selectedFlatId = meta.flatId;
+      refreshAllFlatVisuals();
+
+      const owner = claimedFlats[meta.flatId];
+      sheetTitle.textContent = `Flat ${meta.flatId}`;
+      sheetFloor.textContent = `Floor ${meta.floor}`;
+      sheetView.textContent = meta.view;
+
+      if (owner) {
+        sheetBadge.textContent = 'Claimed';
+        sheetBadge.className =
+          'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        claimForm.classList.add('hidden');
+        claimedInfo.classList.remove('hidden');
+        ownerNameEl.textContent = owner;
+        ownerAvatarEl.textContent = owner.trim().charAt(0).toUpperCase() || 'R';
+
+        // Allow releasing if claimed on this device
+        if (myOwnedFlats.includes(meta.flatId)) {
+          btnVacate.classList.remove('hidden');
+        } else {
+          btnVacate.classList.add('hidden');
+        }
+      } else {
+        sheetBadge.textContent = 'Available';
+        sheetBadge.className =
+          'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        claimedInfo.classList.add('hidden');
+        claimForm.classList.remove('hidden');
+        residentInput.value = '';
+      }
+
+      flatSheet.classList.remove('closed');
+      flatSheet.classList.add('open');
+    }
+
+    function closeFlatSheet() {
+      selectedFlatId = null;
+      refreshAllFlatVisuals();
+      flatSheet.classList.remove('open');
+      flatSheet.classList.add('closed');
+    }
+
+    document.getElementById('btn-close-sheet').addEventListener('click', closeFlatSheet);
+
+    claimForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!selectedFlatId) return;
+
+      const rawName = residentInput.value.trim();
+      if (!rawName) {
+        showToast('Please enter your name first!');
+        residentInput.focus();
+        return;
+      }
+
+      claimedFlats[selectedFlatId] = rawName;
+      if (!myOwnedFlats.includes(selectedFlatId)) {
+        myOwnedFlats.push(selectedFlatId);
+      }
+      saveClaims();
+
+      const mesh = flatRegistry[selectedFlatId];
+      openFlatSheet(mesh.userData);
+      showToast(`🎉 Welcome home, ${rawName}! Flat ${selectedFlatId} is yours.`);
+    });
+
+    btnVacate.addEventListener('click', () => {
+      if (!selectedFlatId) return;
+      delete claimedFlats[selectedFlatId];
+      myOwnedFlats = myOwnedFlats.filter((id) => id !== selectedFlatId);
+      saveClaims();
+
+      const mesh = flatRegistry[selectedFlatId];
+      openFlatSheet(mesh.userData);
+      showToast(`Flat ${selectedFlatId} is now open again.`);
+    });
+
+    // ==========================================
+    // 11. HUD TOGGLE & HELP MODAL
+    // ==========================================
+    const hudTop = document.getElementById('hud-top');
+    const hudBottom = document.getElementById('hud-bottom');
+    const btnRestoreHud = document.getElementById('btn-restore-hud');
+
+    document.getElementById('btn-toggle-hud').addEventListener('click', () => {
+      hudTop.classList.add('opacity-0', 'pointer-events-none');
+      hudBottom.classList.add('opacity-0', 'pointer-events-none');
+      btnRestoreHud.classList.remove('hidden');
+    });
+
+    btnRestoreHud.addEventListener('click', () => {
+      hudTop.classList.remove('opacity-0', 'pointer-events-none');
+      hudBottom.classList.remove('opacity-0', 'pointer-events-none');
+      btnRestoreHud.classList.add('hidden');
+    });
+
+    const helpModal = document.getElementById('help-modal');
+    document.getElementById('btn-help').addEventListener('click', () => {
+      helpModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+      helpModal.classList.add('hidden');
+    });
+    document.getElementById('btn-got-it').addEventListener('click', () => {
+      helpModal.classList.add('hidden');
+    });
+
+    // Show welcoming hint after load
+    setTimeout(() => {
+      showToast('👆 Drag to explore • Tap any flat on the Tower to claim it!');
+    }, 900);
+
+    // ==========================================
+    // 12. WINDOW RESIZE HANDLER
+    // ==========================================
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==========================================
+    // 13. MAIN ANIMATION LOOP
+    // ==========================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // 1. Gentle Shimmering Ocean Waves
+      for (let i = 0; i < oceanPos.count; i++) {
+        const x = oceanPos.getX(i);
+        const z = oceanPos.getZ(i);
+        const wave =
+          Math.sin(x * 0.14 + t * 1.4) * 0.22 +
+          Math.cos(z * 0.14 + t * 1.1) * 0.22;
+        oceanPos.setY(i, oceanBaseY[i] + wave);
+      }
+      oceanPos.needsUpdate = true;
+
+      // 2. Pulsing Volcano Lava Glow & Rising Smoke
+      lavaLight.intensity = 3.2 + Math.sin(t * 4.0) * 0.9;
+      lavaMat.emissiveIntensity = 2.0 + Math.sin(t * 3.5) * 0.45;
+
+      smokeParticles.forEach((puff) => {
+        const cycle = (t * puff.userData.speed + puff.userData.offset) % 6;
+        puff.position.set(
+          puff.userData.driftX * (cycle * 0.4),
+          11.6 + cycle * 1.35,
+          puff.userData.driftZ * (cycle * 0.4)
+        );
+        const s = Math.sin((cycle / 6) * Math.PI) * 1.35;
+        puff.scale.setScalar(Math.max(0.01, s));
+      });
+
+      // 3. Cascading Waterfall Foam Animation
+      foamDrops.forEach((drop) => {
+        const progress = ((t * 1.45 + drop.userData.phase) % 1);
+        drop.position.set(
+          0.5 + drop.userData.xOff,
+          9.4 - progress * 9.1,
+          2.8 + progress * 4.3
+        );
+        drop.scale.setScalar(0.6 + Math.sin(progress * Math.PI) * 0.7);
+      });
+
+      // 4. Drifting Clouds
+      clouds.forEach((c) => {
+        c.mesh.position.x += c.speed * 0.015;
+        if (c.mesh.position.x > 55) c.mesh.position.x = -55;
+      });
+
+      // 5. Tower Rooftop Beacon Pulse
+      beacon.material.emissiveIntensity = 1.8 + Math.sin(t * 3.2) * 1.1;
+
+      // 6. Smooth Camera Preset Tweening
+      if (cameraTween) {
+        cameraTween.progress = Math.min(1, cameraTween.progress + 0.032);
+        // Cubic ease-out
+        const ease = 1 - Math.pow(1 - cameraTween.progress, 3);
+        camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
+        controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, ease);
+        if (cameraTween.progress >= 1) {
+          cameraTween = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => {
+      animate();
+    };
+  </script>
+</body>
+</html>
