@@ -1,10 +1,9 @@
 {
   "name": "aether-island",
-  "version": "1.1.1",
-  "description": "A 3D island world with walk controls and the Residents' Tower apartment claiming system.",
+  "version": "2.0.0",
+  "description": "Aether Island 2.0 — Open-world 3D island with dynamic weather, vehicles, quests, outfits, and 24 claimable Residents' Tower apartments.",
   "scripts": {
-    "start": "npx serve .",
-    "check": "node --check js/main.js && node --check js/island.js && node --check js/avatar.js && node --check js/tower.js"
+    "start": "npx serve ."
   },
   "dependencies": {
     "three": "^0.160.0"

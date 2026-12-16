@@ -3,548 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aether Island — 3D Virtual World</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0b192c;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: #f8fafc;
-    }
-
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
-    /* Top HUD */
-    .hud-top {
-      position: fixed;
-      top: max(14px, env(safe-area-inset-top));
-      left: 14px;
-      right: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    .brand-badge {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 8px 13px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      min-width: 0;
-    }
-
-    .brand-dot {
-      flex: 0 0 auto;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 12px #38bdf8;
-    }
-
-    .brand-badge h1 {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-    }
-
-    .brand-badge p {
-      font-size: 10px;
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .hud-actions {
-      pointer-events: auto;
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .pill-btn.active {
-      background: rgba(14, 165, 233, 0.28);
-      border-color: #38bdf8;
-    }
-
-    .pill-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Camera Presets Bar */
-    .camera-bar {
-      position: fixed;
-      top: calc(max(14px, env(safe-area-inset-top)) + 52px);
-      left: 14px;
-      right: 14px;
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      z-index: 20;
-      pointer-events: auto;
-    }
-
-    .camera-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cam-btn {
-      flex: 0 0 auto;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cam-btn:active,
-    .cam-btn.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-    }
-
-    /* Character Customizer Drawer */
-    .customizer-panel {
-      position: fixed;
-      top: calc(max(14px, env(safe-area-inset-top)) + 92px);
-      right: 14px;
-      width: min(300px, calc(100vw - 28px));
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 18px;
-      padding: 14px;
-      z-index: 30;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-    }
-
-    .customizer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .customizer-header h3 {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #38bdf8;
-    }
-
-    .section-label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      margin: 10px 0 6px;
-      text-transform: uppercase;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .role-btn {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .role-btn.active {
-      background: rgba(14, 165, 233, 0.3);
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-
-    .swatch-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .swatch-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .swatch-btn.active {
-      border-color: #ffffff;
-      transform: scale(1.14);
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
-    }
-
-    .drone-toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    /* Walk Controls (Mobile Joystick + Action Buttons) */
-    .walk-controls {
-      position: fixed;
-      bottom: max(20px, env(safe-area-inset-bottom));
-      left: 18px;
-      right: 18px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      pointer-events: none;
-      z-index: 25;
-      transition: opacity 0.2s ease;
-    }
-
-    .walk-controls.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .joystick-zone {
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      touch-action: none;
-    }
-
-    .joystick-base {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .joystick-stick {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55);
-      transform: translate(0px, 0px);
-      transition: transform 0.05s linear;
-    }
-
-    .control-hint {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: rgba(255, 255, 255, 0.72);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-    }
-
-    .action-cluster {
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .emote-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .emote-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-    }
-
-    .emote-btn:active {
-      transform: scale(0.92);
-      border-color: #38bdf8;
-    }
-
-    .jump-btn {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    }
-
-    .jump-btn:active {
-      background: rgba(56, 189, 248, 0.45);
-      border-color: #7dd3fc;
-      transform: scale(0.94);
-    }
-
-    /* Flat Claim Modal */
-    .flat-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.55);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 16px;
-      z-index: 40;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
-      margin-bottom: env(safe-area-inset-bottom);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
-    }
-
-    .floor-tag {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.15);
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-bottom: 4px;
-    }
-
-    .modal-header h2 {
-      font-size: 22px;
-      font-weight: 800;
-    }
-
-    .close-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: #cbd5e1;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .flat-desc {
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-
-    .status-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    .status-box.available {
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .status-box.claimed {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.32);
-    }
-
-    .status-indicator {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .claim-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .claim-form label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-
-    .claim-form input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: #1e293b;
-      color: #ffffff;
-      font-size: 15px;
-      user-select: text;
-    }
-
-    .claim-form input:focus {
-      outline: none;
-      border-color: #38bdf8;
-    }
-
-    .primary-btn {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .secondary-btn {
-      width: 100%;
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 110px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #f8fafc;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 50;
-      pointer-events: none;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      white-space: nowrap;
-    }
-
-    @media (min-width: 768px) {
-      .flat-modal {
-        align-items: center;
-      }
-    }
-  </style>
+  <title>Aether Island 2.0 — Open World & Residents' Tower</title>
+  <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     {
       "imports": {
@@ -559,97 +19,174 @@
 
   <!-- Top HUD -->
   <header class="hud-top">
-    <div class="brand-badge">
-      <div class="brand-dot"></div>
-      <div>
-        <h1>AETHER ISLAND</h1>
-        <p id="status-text">24/24 Flats • Walk Mode</p>
+    <div class="hud-left">
+      <div class="brand-badge">
+        <div class="brand-dot" id="weather-dot"></div>
+        <div>
+          <h1>AETHER ISLAND</h1>
+          <p id="status-text">24/24 Flats Available • Clear Day</p>
+        </div>
+      </div>
+
+      <div class="stats-pill" title="Aether Coins & Quest Progress">
+        <span>🪙 <strong id="coin-count">150</strong></span>
+        <span class="divider">|</span>
+        <span>📜 <strong id="quest-count">0/3</strong></span>
       </div>
     </div>
 
     <div class="hud-actions">
-      <button id="customize-btn" class="pill-btn" type="button">
-        <span>🎒</span>
-        <span>Avatar</span>
-      </button>
-      <button id="mode-toggle-btn" class="pill-btn active" type="button">
+      <button id="btn-map" class="icon-pill" type="button" title="Island Map (M)">🗺️</button>
+      <button id="btn-inventory" class="icon-pill" type="button" title="Inventory & Outfits (I)">🎒</button>
+      <button id="btn-quests" class="icon-pill" type="button" title="Quests (Q)">📜</button>
+      <button id="btn-settings" class="icon-pill" type="button" title="Weather & Settings">⚙️</button>
+      <button id="btn-mode" class="pill-btn active" type="button">
         <span id="mode-icon">🚶</span>
         <span id="mode-label">Walk</span>
       </button>
     </div>
   </header>
 
-  <!-- Camera Preset Bar -->
-  <nav class="camera-bar" aria-label="Camera Presets">
-    <button class="cam-btn" data-preset="overview" type="button">Overview</button>
-    <button class="cam-btn" data-preset="tower" type="button">Tower</button>
-    <button class="cam-btn" data-preset="volcano" type="button">Volcano</button>
-    <button class="cam-btn" data-preset="waterfall" type="button">Waterfall</button>
-    <button class="cam-btn" data-preset="peak" type="button">Peak</button>
-  </nav>
+  <!-- Mini-Map Radar (Top-Left below HUD) -->
+  <div id="minimap-wrap" class="minimap-wrap" title="Tap to open full Island Map">
+    <canvas id="minimap-canvas" width="120" height="120"></canvas>
+    <span class="minimap-label">RADAR</span>
+  </div>
 
-  <!-- Character Customizer Drawer -->
-  <aside id="customizer-panel" class="customizer-panel hidden">
-    <div class="customizer-header">
-      <h3>EXPLORER GEAR</h3>
-      <button id="close-customizer-btn" class="close-btn" type="button">✕</button>
-    </div>
+  <!-- Contextual Interaction Prompt (Vehicles, NPCs, Shops, Tower) -->
+  <div id="interact-prompt" class="interact-prompt hidden">
+    <button id="interact-btn" class="interact-btn" type="button">
+      <span id="interact-icon">⚡</span>
+      <span id="interact-text">Interact [E]</span>
+    </button>
+  </div>
 
-    <span class="section-label">Character Class</span>
-    <div class="preset-grid">
-      <button class="role-btn active" data-role="explorer" type="button">🧭 Trail Explorer</button>
-      <button class="role-btn" data-role="astronaut" type="button">🚀 Star Pilot</button>
-      <button class="role-btn" data-role="diver" type="button">🤿 Lagoon Diver</button>
-      <button class="role-btn" data-role="robo" type="button">🤖 Robo-Scout</button>
-    </div>
-
-    <span class="section-label">Energy Accent Color</span>
-    <div class="swatch-row">
-      <button class="swatch-btn active" data-color="#38bdf8" style="background:#38bdf8;" aria-label="Cyan"></button>
-      <button class="swatch-btn" data-color="#f97316" style="background:#f97316;" aria-label="Solar Orange"></button>
-      <button class="swatch-btn" data-color="#10b981" style="background:#10b981;" aria-label="Emerald"></button>
-      <button class="swatch-btn" data-color="#f43f5e" style="background:#f43f5e;" aria-label="Crimson"></button>
-      <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;" aria-label="Violet"></button>
-    </div>
-
-    <div class="drone-toggle-row">
-      <span>🛸 Robo-Drone Companion</span>
-      <button id="drone-toggle-btn" class="pill-btn active" type="button">ON</button>
-    </div>
-  </aside>
-
-  <!-- Mobile On-Screen Touch Controls (Walk Mode) -->
+  <!-- Mobile & Touch Controls (Walk / Drive Mode) -->
   <div id="walk-controls" class="walk-controls">
     <div id="joystick-zone" class="joystick-zone">
       <div id="joystick-base" class="joystick-base">
         <div id="joystick-stick" class="joystick-stick"></div>
       </div>
-      <span class="control-hint">MOVE</span>
+      <span class="control-hint" id="joystick-hint">MOVE</span>
     </div>
 
     <div class="action-cluster">
-      <div class="emote-row">
-        <button id="wave-btn" class="emote-btn" type="button" aria-label="Wave">👋</button>
-        <button id="dance-btn" class="emote-btn" type="button" aria-label="Dance">🕺</button>
+      <div class="emote-row" id="emote-row">
+        <button class="emote-btn" data-emote="wave" type="button" title="Wave">👋</button>
+        <button class="emote-btn" data-emote="dance" type="button" title="Dance">🕺</button>
+        <button class="emote-btn" data-emote="cheer" type="button" title="Cheer">🙌</button>
       </div>
-      <button id="jump-btn" class="jump-btn" type="button" aria-label="Jump">
-        JUMP
-      </button>
+      <button id="jump-btn" class="jump-btn" type="button">JUMP</button>
     </div>
   </div>
 
-  <!-- Flat Inspection & Claim Modal -->
-  <aside id="flat-modal" class="flat-modal hidden" role="dialog" aria-modal="true">
+  <!-- Drawer 1: Inventory, Character Outfits & Customizer -->
+  <aside id="drawer-inventory" class="drawer-panel hidden">
+    <div class="drawer-header">
+      <h2>🎒 Explorer Gear & Outfits</h2>
+      <button class="close-drawer" data-close="drawer-inventory" type="button">✕</button>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Outfit & Archetype</span>
+      <div class="grid-2">
+        <button class="choice-btn active" data-outfit="explorer" type="button">🧭 Trail Explorer</button>
+        <button class="choice-btn" data-outfit="captain" type="button">⚓ Harbor Captain</button>
+        <button class="choice-btn" data-outfit="volcanist" type="button">🌋 Thermal Suit</button>
+        <button class="choice-btn" data-outfit="cyber" type="button">💠 Aether Nomad</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Accent Energy Color</span>
+      <div class="swatch-row">
+        <button class="swatch-btn active" data-color="#38bdf8" style="background:#38bdf8;"></button>
+        <button class="swatch-btn" data-color="#f97316" style="background:#f97316;"></button>
+        <button class="swatch-btn" data-color="#10b981" style="background:#10b981;"></button>
+        <button class="swatch-btn" data-color="#f43f5e" style="background:#f43f5e;"></button>
+        <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;"></button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Backpack Inventory</span>
+      <div id="inventory-list" class="inventory-list"></div>
+    </div>
+  </aside>
+
+  <!-- Drawer 2: Quests & Island Activities -->
+  <aside id="drawer-quests" class="drawer-panel hidden">
+    <div class="drawer-header">
+      <h2>📜 Island Quests</h2>
+      <button class="close-drawer" data-close="drawer-quests" type="button">✕</button>
+    </div>
+    <p class="drawer-sub">Explore landmarks, talk to residents, and earn Aether Coins.</p>
+    <div id="quest-list" class="quest-list"></div>
+  </aside>
+
+  <!-- Drawer 3: Full Island Map & Fast Travel -->
+  <aside id="drawer-map" class="drawer-panel hidden">
+    <div class="drawer-header">
+      <h2>🗺️ Aether Island Map</h2>
+      <button class="close-drawer" data-close="drawer-map" type="button">✕</button>
+    </div>
+    <p class="drawer-sub">Tap a landmark to fast-travel or switch to Drone View.</p>
+    <div class="grid-2">
+      <button class="choice-btn" data-tp="plaza" type="button">🏢 Residents' Tower</button>
+      <button class="choice-btn" data-tp="beach" type="button">🏖️ South Lagoon</button>
+      <button class="choice-btn" data-tp="volcano" type="button">🌋 Caldera Rim</button>
+      <button class="choice-btn" data-tp="waterfall" type="button">💧 Crystal Falls</button>
+      <button class="choice-btn" data-tp="peak" type="button">🏔️ Frost Peak</button>
+      <button class="choice-btn" data-tp="shop" type="button">🛍️ Harbor Market</button>
+    </div>
+  </aside>
+
+  <!-- Drawer 4: Environment, Weather & Performance Settings -->
+  <aside id="drawer-settings" class="drawer-panel hidden">
+    <div class="drawer-header">
+      <h2>⚙️ World & Graphics</h2>
+      <button class="close-drawer" data-close="drawer-settings" type="button">✕</button>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Dynamic Weather</span>
+      <div class="grid-2">
+        <button class="choice-btn active" data-weather="clear" type="button">☀️ Clear Sky</button>
+        <button class="choice-btn" data-weather="sunset" type="button">🌅 Golden Sunset</button>
+        <button class="choice-btn" data-weather="rain" type="button">🌧️ Tropical Rain</button>
+        <button class="choice-btn" data-weather="night" type="button">🌙 Starry Night</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Graphics & Performance</span>
+      <div class="grid-2">
+        <button class="choice-btn active" data-quality="high" type="button">✨ High (Shadows)</button>
+        <button class="choice-btn" data-quality="lite" type="button">⚡ Battery Saver</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="section-label">Multiplayer Session</span>
+      <div class="mp-box">
+        <span class="mp-dot"></span>
+        <span id="mp-status">Local Sandbox • Sync-Ready Architecture</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Flat Inspection & Claim Modal (Retains all 24 Flats & Ownership) -->
+  <aside id="flat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
         <div>
           <span id="flat-floor-tag" class="floor-tag">FLOOR 1</span>
           <h2 id="flat-title">Flat 101</h2>
         </div>
-        <button id="close-modal-btn" class="close-btn" type="button" aria-label="Close">✕</button>
+        <button id="close-modal-btn" class="close-btn" type="button">✕</button>
       </div>
 
-      <p id="flat-view-desc" class="flat-desc">Oceanfront sunrise view overlooking the southern lagoon.</p>
+      <p id="flat-view-desc" class="flat-desc"></p>
 
       <div id="flat-status-box" class="status-box available">
         <span class="status-indicator"></span>
@@ -658,1301 +195,33 @@
 
       <form id="claim-form" class="claim-form">
         <label for="resident-name">Resident Name</label>
-        <input
-          id="resident-name"
-          type="text"
-          maxlength="24"
-          placeholder="Enter your name..."
-          autocomplete="off"
-          required
-        />
-        <button id="claim-submit-btn" type="submit" class="primary-btn">Claim This Flat</button>
+        <input id="resident-name" type="text" maxlength="24" placeholder="Enter your name..." autocomplete="off" required />
+        <button type="submit" class="primary-btn">Claim Apartment (Free)</button>
       </form>
 
       <button id="release-btn" class="secondary-btn hidden" type="button">Release Ownership</button>
     </div>
   </aside>
 
+  <!-- Shop & NPC Dialogue Modal -->
+  <aside id="npc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="npc-role-tag" class="floor-tag">ISLAND RESIDENT</span>
+          <h2 id="npc-name">Kai — Harbor Guide</h2>
+        </div>
+        <button id="close-npc-btn" class="close-btn" type="button">✕</button>
+      </div>
+      <p id="npc-dialogue" class="flat-desc"></p>
+      <div id="shop-items" class="shop-items hidden"></div>
+      <button id="npc-action-btn" class="primary-btn" type="button">Got it!</button>
+    </div>
+  </aside>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-    // ==========================================
-    // 1. TERRAIN & ISLAND ENVIRONMENT
-    // ==========================================
-    function getTerrainHeight(x, z) {
-      const distFromCenter = Math.hypot(x, z);
-      let h = 0;
-
-      if (distFromCenter < 42) {
-        const t = 1 - distFromCenter / 42;
-        h = Math.pow(t, 0.65) * 2.4 - 0.5;
-      } else {
-        h = -1.2;
-      }
-
-      const distPlaza = Math.hypot(x - 0, z - 2);
-      if (distPlaza < 11) {
-        const blend = THREE.MathUtils.smoothstep(distPlaza, 7.5, 11);
-        h = THREE.MathUtils.lerp(2.1, h, blend);
-      }
-
-      const distMountain = Math.hypot(x + 15, z + 13);
-      if (distMountain < 16) {
-        const m = Math.cos((distMountain / 16) * (Math.PI / 2));
-        h += Math.pow(m, 1.5) * 14.5;
-      }
-
-      const distVolcano = Math.hypot(x - 16, z + 12);
-      if (distVolcano < 14) {
-        const v = Math.cos((distVolcano / 14) * (Math.PI / 2));
-        let volcanoH = Math.pow(v, 1.3) * 11.2;
-        if (distVolcano < 2.6) {
-          volcanoH -= (2.6 - distVolcano) * 1.1;
-        }
-        h += volcanoH;
-      }
-
-      return h;
-    }
-
-    function buildIsland(scene) {
-      const worldGroup = new THREE.Group();
-      scene.add(worldGroup);
-
-      // Animated Ocean
-      const oceanGeo = new THREE.PlaneGeometry(260, 260, 64, 64);
-      oceanGeo.rotateX(-Math.PI / 2);
-      const oceanMat = new THREE.MeshStandardMaterial({
-        color: 0x0284c7,
-        roughness: 0.22,
-        metalness: 0.1,
-        flatShading: true
-      });
-      const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
-      oceanMesh.receiveShadow = true;
-      worldGroup.add(oceanMesh);
-
-      const oceanBasePositions = Float32Array.from(oceanGeo.attributes.position.array);
-
-      // Sculpted Island Terrain
-      const terrainGeo = new THREE.PlaneGeometry(92, 92, 110, 110);
-      terrainGeo.rotateX(-Math.PI / 2);
-
-      const pos = terrainGeo.attributes.position;
-      const colors = [];
-      const color = new THREE.Color();
-
-      for (let i = 0; i < pos.count; i++) {
-        const vx = pos.getX(i);
-        const vz = pos.getZ(i);
-        const vy = getTerrainHeight(vx, vz);
-        pos.setY(i, vy);
-
-        const distVolcano = Math.hypot(vx - 16, vz + 12);
-        const distMountain = Math.hypot(vx + 15, vz + 13);
-
-        if (vy < 0.45) {
-          color.setHex(0xfde68a);
-        } else if (distVolcano < 11.5 && vy > 3.2) {
-          color.setHex(distVolcano < 2.7 ? 0xef4444 : 0x334155);
-        } else if (distMountain < 13 && vy > 9.5) {
-          color.setHex(0xf8fafc);
-        } else if (distMountain < 14.5 && vy > 4.2) {
-          color.setHex(0x64748b);
-        } else {
-          color.setHex(0x22c55e);
-        }
-        colors.push(color.r, color.g, color.b);
-      }
-
-      terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      terrainGeo.computeVertexNormals();
-
-      const terrainMat = new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        roughness: 0.85,
-        flatShading: true
-      });
-      const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-      terrainMesh.receiveShadow = true;
-      terrainMesh.castShadow = true;
-      worldGroup.add(terrainMesh);
-
-      // Tower Plaza Deck
-      const plazaGeo = new THREE.CylinderGeometry(7.8, 8.4, 0.5, 24);
-      const plazaMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
-      const plazaMesh = new THREE.Mesh(plazaGeo, plazaMat);
-      plazaMesh.position.set(0, 2.0, 2);
-      plazaMesh.receiveShadow = true;
-      worldGroup.add(plazaMesh);
-
-      // Volcano Lava & Smoke
-      const lavaGeo = new THREE.CylinderGeometry(2.1, 1.5, 0.6, 16);
-      const lavaMat = new THREE.MeshStandardMaterial({
-        color: 0xff5500,
-        emissive: 0xff3b00,
-        emissiveIntensity: 1.8,
-        roughness: 0.3
-      });
-      const lavaMesh = new THREE.Mesh(lavaGeo, lavaMat);
-      lavaMesh.position.set(16, getTerrainHeight(16, -12) + 0.35, -12);
-      worldGroup.add(lavaMesh);
-
-      const smokeGroup = new THREE.Group();
-      const smokeGeo = new THREE.DodecahedronGeometry(0.65, 0);
-      const smokeMat = new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        transparent: true,
-        opacity: 0.55,
-        flatShading: true
-      });
-
-      const smokePuffs = [];
-      for (let i = 0; i < 10; i++) {
-        const puff = new THREE.Mesh(smokeGeo, smokeMat);
-        puff.userData = {
-          offset: i * 0.6,
-          speed: 0.8 + (i % 3) * 0.25,
-          driftX: (Math.random() - 0.5) * 1.4,
-          driftZ: (Math.random() - 0.5) * 1.4
-        };
-        smokeGroup.add(puff);
-        smokePuffs.push(puff);
-      }
-      smokeGroup.position.set(16, lavaMesh.position.y + 0.6, -12);
-      worldGroup.add(smokeGroup);
-
-      // Waterfall & Pool
-      const waterfallGroup = new THREE.Group();
-      const waterDropGeo = new THREE.BoxGeometry(1.1, 0.8, 0.5);
-      const waterDropMat = new THREE.MeshStandardMaterial({
-        color: 0x7dd3fc,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.35,
-        transparent: true,
-        opacity: 0.85
-      });
-
-      const waterfallDrops = [];
-      for (let i = 0; i < 14; i++) {
-        const drop = new THREE.Mesh(waterDropGeo, waterDropMat);
-        drop.userData = { phase: i / 14 };
-        waterfallGroup.add(drop);
-        waterfallDrops.push(drop);
-      }
-      worldGroup.add(waterfallGroup);
-
-      const poolGeo = new THREE.CylinderGeometry(3.4, 3.6, 0.25, 20);
-      const poolMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        roughness: 0.15,
-        transparent: true,
-        opacity: 0.88
-      });
-      const poolMesh = new THREE.Mesh(poolGeo, poolMat);
-      poolMesh.position.set(-13.5, getTerrainHeight(-13.5, -2.5) + 0.15, -2.5);
-      worldGroup.add(poolMesh);
-
-      // Trees
-      const treePositions = [
-        [-7, 11], [8, 12], [-12, 8], [13, 8], [19, 4], [-21, 3],
-        [6, -16], [-5, -18], [22, -4], [-23, -8], [11, 16], [-11, 15]
-      ];
-
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, flatShading: true });
-
-      treePositions.forEach(([tx, tz], idx) => {
-        const ty = getTerrainHeight(tx, tz);
-        if (ty < 0.5) return;
-
-        const tree = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 6), trunkMat);
-        trunk.position.y = 1.1;
-        trunk.castShadow = true;
-        tree.add(trunk);
-
-        const crownCount = idx % 2 === 0 ? 3 : 2;
-        for (let c = 0; c < crownCount; c++) {
-          const cone = new THREE.Mesh(
-            new THREE.ConeGeometry(1.35 - c * 0.25, 1.5, 7),
-            leafMat
-          );
-          cone.position.y = 2.2 + c * 0.85;
-          cone.castShadow = true;
-          tree.add(cone);
-        }
-
-        tree.position.set(tx, ty, tz);
-        worldGroup.add(tree);
-      });
-
-      function updateEnvironment(elapsed) {
-        const oPos = oceanGeo.attributes.position;
-        for (let i = 0; i < oPos.count; i++) {
-          const bx = oceanBasePositions[i * 3];
-          const bz = oceanBasePositions[i * 3 + 2];
-          const wave =
-            Math.sin(bx * 0.15 + elapsed * 1.6) * 0.14 +
-            Math.cos(bz * 0.15 + elapsed * 1.3) * 0.14;
-          oPos.setY(i, wave);
-        }
-        oPos.needsUpdate = true;
-
-        lavaMat.emissiveIntensity = 1.5 + Math.sin(elapsed * 3.5) * 0.45;
-
-        smokePuffs.forEach((puff) => {
-          const t = (elapsed * puff.userData.speed + puff.userData.offset) % 4;
-          puff.position.set(
-            puff.userData.driftX * t * 0.5,
-            t * 1.6,
-            puff.userData.driftZ * t * 0.5
-          );
-          const scale = 0.6 + t * 0.45;
-          puff.scale.set(scale, scale, scale);
-          puff.material.opacity = Math.max(0, 0.55 - t * 0.13);
-        });
-
-        waterfallDrops.forEach((drop) => {
-          const p = (elapsed * 0.65 + drop.userData.phase) % 1;
-          const wx = THREE.MathUtils.lerp(-14.5, -13.5, p);
-          const wy = THREE.MathUtils.lerp(10.8, 2.3, p * p);
-          const wz = THREE.MathUtils.lerp(-8.2, -2.6, p);
-          drop.position.set(wx, wy, wz);
-          drop.scale.set(1, 0.8 + p * 0.7, 1);
-        });
-      }
-
-      return { updateEnvironment };
-    }
-
-    // ==========================================
-    // 2. RESIDENTS' TOWER (24 CLAIMABLE FLATS)
-    // ==========================================
-    const STORAGE_KEY = 'aether_island_claims_v1';
-
-    const VIEW_DESCRIPTIONS = [
-      'Panoramic south-facing balcony overlooking the golden beach and turquoise lagoon.',
-      'East-wing residence with direct views of the glowing volcano and sunrise horizon.',
-      'West-wing suite facing the snow-capped peak and cascading mountain waterfall.',
-      'North-wing sky loft with sweeping 270-degree island and ocean vistas.'
-    ];
-
-    function buildTower(scene) {
-      const towerGroup = new THREE.Group();
-      towerGroup.position.set(0, 2.25, 2);
-      scene.add(towerGroup);
-
-      const flatMeshes = [];
-      const claims = loadClaims();
-
-      const lobbyGeo = new THREE.BoxGeometry(5.6, 2.4, 5.6);
-      const lobbyMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.4,
-        metalness: 0.2
-      });
-      const lobbyMesh = new THREE.Mesh(lobbyGeo, lobbyMat);
-      lobbyMesh.position.y = 1.2;
-      lobbyMesh.castShadow = true;
-      lobbyMesh.receiveShadow = true;
-      towerGroup.add(lobbyMesh);
-
-      const doorGeo = new THREE.BoxGeometry(1.6, 1.8, 5.75);
-      const doorMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.6
-      });
-      const doorMesh = new THREE.Mesh(doorGeo, doorMat);
-      doorMesh.position.y = 0.9;
-      towerGroup.add(doorMesh);
-
-      const floors = 6;
-      const floorHeight = 1.65;
-      const wingOffsets = [
-        { dx: -1.35, dz: 1.35, label: 'South-West' },
-        { dx: 1.35, dz: 1.35, label: 'South-East' },
-        { dx: 1.35, dz: -1.35, label: 'North-East' },
-        { dx: -1.35, dz: -1.35, label: 'North-West' }
-      ];
-
-      for (let f = 1; f <= floors; f++) {
-        const floorY = 2.4 + (f - 0.5) * floorHeight;
-
-        const slabGeo = new THREE.BoxGeometry(5.5, 0.16, 5.5);
-        const slabMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
-        const slab = new THREE.Mesh(slabGeo, slabMat);
-        slab.position.y = 2.4 + f * floorHeight;
-        slab.castShadow = true;
-        towerGroup.add(slab);
-
-        wingOffsets.forEach((wing, idx) => {
-          const unitNumber = `${f}0${idx + 1}`;
-          const flatId = `Flat ${unitNumber}`;
-          const isClaimed = Boolean(claims[flatId]);
-
-          const unitGeo = new THREE.BoxGeometry(2.45, floorHeight - 0.22, 2.45);
-          const unitMat = new THREE.MeshStandardMaterial({
-            color: isClaimed ? 0xf59e0b : 0x38bdf8,
-            emissive: isClaimed ? 0xb45309 : 0x0369a1,
-            emissiveIntensity: isClaimed ? 0.45 : 0.35,
-            roughness: 0.25,
-            metalness: 0.15
-          });
-
-          const unitMesh = new THREE.Mesh(unitGeo, unitMat);
-          unitMesh.position.set(wing.dx, floorY, wing.dz);
-          unitMesh.castShadow = true;
-          unitMesh.receiveShadow = true;
-
-          unitMesh.userData = {
-            isFlat: true,
-            flatId,
-            floor: f,
-            wing: wing.label,
-            description: VIEW_DESCRIPTIONS[idx]
-          };
-
-          towerGroup.add(unitMesh);
-          flatMeshes.push(unitMesh);
-        });
-      }
-
-      const roofY = 2.4 + floors * floorHeight;
-      const crownGeo = new THREE.CylinderGeometry(0.4, 2.6, 2.6, 8);
-      const crownMat = new THREE.MeshStandardMaterial({
-        color: 0xf8fafc,
-        metalness: 0.4,
-        roughness: 0.2
-      });
-      const crownMesh = new THREE.Mesh(crownGeo, crownMat);
-      crownMesh.position.y = roofY + 1.3;
-      towerGroup.add(crownMesh);
-
-      const beaconGeo = new THREE.SphereGeometry(0.42, 16, 16);
-      const beaconMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 2.0
-      });
-      const beaconMesh = new THREE.Mesh(beaconGeo, beaconMat);
-      beaconMesh.position.y = roofY + 2.8;
-      towerGroup.add(beaconMesh);
-
-      function loadClaims() {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch {
-          return {};
-        }
-      }
-
-      function saveClaims(data) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch {
-          // Ignore storage errors
-        }
-      }
-
-      function refreshFlatVisuals() {
-        flatMeshes.forEach((mesh) => {
-          const owner = claims[mesh.userData.flatId];
-          if (owner) {
-            mesh.material.color.setHex(0xf59e0b);
-            mesh.material.emissive.setHex(0xb45309);
-            mesh.material.emissiveIntensity = 0.5;
-          } else {
-            mesh.material.color.setHex(0x38bdf8);
-            mesh.material.emissive.setHex(0x0369a1);
-            mesh.material.emissiveIntensity = 0.35;
-          }
-        });
-      }
-
-      function claimFlat(flatId, ownerName) {
-        claims[flatId] = ownerName.trim();
-        saveClaims(claims);
-        refreshFlatVisuals();
-      }
-
-      function releaseFlat(flatId) {
-        delete claims[flatId];
-        saveClaims(claims);
-        refreshFlatVisuals();
-      }
-
-      function getOwner(flatId) {
-        return claims[flatId] || null;
-      }
-
-      function getStats() {
-        const claimedCount = Object.keys(claims).length;
-        return {
-          total: flatMeshes.length,
-          claimed: claimedCount,
-          available: flatMeshes.length - claimedCount
-        };
-      }
-
-      return { flatMeshes, claimFlat, releaseFlat, getOwner, getStats };
-    }
-
-    // ==========================================
-    // 3. DETAILED EXPLORER CHARACTER & COMPANION
-    // ==========================================
-    function createAvatarController(scene, camera, controls) {
-      const avatarGroup = new THREE.Group();
-      avatarGroup.position.set(0, getTerrainHeight(0, 12), 12);
-      scene.add(avatarGroup);
-
-      // Shared Dynamic Materials
-      const jacketMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.65 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5c6a5, roughness: 0.5 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.75 });
-      const gearMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
-      const ropeMat = new THREE.MeshStandardMaterial({ color: 0xd6c39c, roughness: 0.85 });
-      const bootMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
-      const accentGlowMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.85,
-        roughness: 0.2
-      });
-
-      // Body Rig Root (for breathing & dance bounce)
-      const bodyRig = new THREE.Group();
-      avatarGroup.add(bodyRig);
-
-      // Torso (Explorer Jacket + High Collar + Chest Harness)
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.64, 12), jacketMat);
-      torso.position.y = 0.96;
-      torso.castShadow = true;
-      bodyRig.add(torso);
-
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.14, 12), jacketMat);
-      collar.position.y = 1.3;
-      bodyRig.add(collar);
-
-      // Glowing Jacket Piping & Utility Belt
-      const chestStripe = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.05, 0.34), accentGlowMat);
-      chestStripe.position.set(0, 1.08, 0.02);
-      bodyRig.add(chestStripe);
-
-      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.1, 12), gearMat);
-      belt.position.y = 0.65;
-      bodyRig.add(belt);
-
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.06), accentGlowMat);
-      buckle.position.set(0, 0.65, 0.22);
-      bodyRig.add(buckle);
-
-      // Expedition Backpack + Glowing Core + Coiled Rope
-      const backpackGroup = new THREE.Group();
-      backpackGroup.position.set(0, 1.0, -0.25);
-      bodyRig.add(backpackGroup);
-
-      const packBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.22), gearMat);
-      packBody.castShadow = true;
-      backpackGroup.add(packBody);
-
-      const packCore = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 12), accentGlowMat);
-      packCore.rotation.z = Math.PI / 2;
-      packCore.position.set(0, 0.12, -0.05);
-      backpackGroup.add(packCore);
-
-      const ropeCoil = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.032, 8, 16), ropeMat);
-      ropeCoil.rotation.y = Math.PI / 2;
-      ropeCoil.position.set(0.21, -0.04, 0.02);
-      backpackGroup.add(ropeCoil);
-
-      // Head Group (Face, Hair, Braid, Goggles, Headset, Helmet)
-      const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.56, 0);
-      bodyRig.add(headGroup);
-
-      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 18), skinMat);
-      headMesh.castShadow = true;
-      headGroup.add(headMesh);
-
-      // Eyes
-      const eyeGeo = new THREE.SphereGeometry(0.026, 8, 8);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-      leftEye.position.set(-0.075, 0.01, 0.21);
-      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-      rightEye.position.set(0.075, 0.01, 0.21);
-      headGroup.add(leftEye, rightEye);
-
-      // Explorer Hair & Side Braid
-      const hairGroup = new THREE.Group();
-      headGroup.add(hairGroup);
-
-      const hairCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.245, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
-        hairMat
-      );
-      hairCap.rotation.x = -0.25;
-      hairGroup.add(hairCap);
-
-      // Spiky hair tufts
-      const tuftOffsets = [
-        [0, 0.24, -0.05, 0.3],
-        [-0.14, 0.2, 0.05, -0.4],
-        [0.14, 0.2, 0.05, 0.4],
-        [0, 0.14, -0.22, -0.6]
-      ];
-      tuftOffsets.forEach(([tx, ty, tz, rz]) => {
-        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 6), hairMat);
-        tuft.position.set(tx, ty, tz);
-        tuft.rotation.z = rz;
-        hairGroup.add(tuft);
-      });
-
-      // Side Braid
-      const braid = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.24, 4, 8), hairMat);
-      braid.position.set(-0.18, -0.14, 0.08);
-      braid.rotation.z = 0.28;
-      hairGroup.add(braid);
-
-      // Forehead Goggles & Glowing Ear Headset
-      const gogglesGroup = new THREE.Group();
-      headGroup.add(gogglesGroup);
-
-      const goggleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.12), gearMat);
-      goggleFrame.position.set(0, 0.13, 0.18);
-      goggleFrame.rotation.x = -0.25;
-      gogglesGroup.add(goggleFrame);
-
-      const goggleLens = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.075, 0.13), accentGlowMat);
-      goggleLens.position.set(0, 0.13, 0.185);
-      goggleLens.rotation.x = -0.25;
-      gogglesGroup.add(goggleLens);
-
-      [-0.24, 0.24].forEach((ex) => {
-        const earCup = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 12), accentGlowMat);
-        earCup.rotation.z = Math.PI / 2;
-        earCup.position.set(ex, 0.02, 0);
-        gogglesGroup.add(earCup);
-      });
-
-      // Astronaut / Diver Full-Face Visor Helmet (toggled by class preset)
-      const fullHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), accentGlowMat);
-      fullHelmet.visible = false;
-      headGroup.add(fullHelmet);
-
-      // Articulated Arms (Pivoted at Shoulders)
-      const leftArmPivot = new THREE.Group();
-      leftArmPivot.position.set(-0.31, 1.22, 0);
-      bodyRig.add(leftArmPivot);
-
-      const leftSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), jacketMat);
-      leftSleeve.position.y = -0.15;
-      leftArmPivot.add(leftSleeve);
-
-      const leftForearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.2, 4, 8), skinMat);
-      leftForearm.position.y = -0.36;
-      leftArmPivot.add(leftForearm);
-
-      const leftGlove = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.11), accentGlowMat);
-      leftGlove.position.y = -0.48;
-      leftArmPivot.add(leftGlove);
-
-      const rightArmPivot = new THREE.Group();
-      rightArmPivot.position.set(0.31, 1.22, 0);
-      bodyRig.add(rightArmPivot);
-
-      const rightSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), jacketMat);
-      rightSleeve.position.y = -0.15;
-      rightArmPivot.add(rightSleeve);
-
-      const rightForearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.2, 4, 8), skinMat);
-      rightForearm.position.y = -0.36;
-      rightArmPivot.add(rightForearm);
-
-      const rightGlove = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.11), accentGlowMat);
-      rightGlove.position.y = -0.48;
-      rightArmPivot.add(rightGlove);
-
-      // Handheld Glowing Compass Device
-      const compass = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 12), accentGlowMat);
-      compass.position.set(0, -0.52, 0.08);
-      rightArmPivot.add(compass);
-
-      // Articulated Legs & Glowing-Sole Boots (Pivoted at Hips)
-      function createLeg(offsetX) {
-        const legPivot = new THREE.Group();
-        legPivot.position.set(offsetX, 0.62, 0);
-        bodyRig.add(legPivot);
-
-        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.36, 4, 8), pantsMat);
-        thigh.position.y = -0.22;
-        thigh.castShadow = true;
-        legPivot.add(thigh);
-
-        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.24), bootMat);
-        boot.position.set(0, -0.48, 0.04);
-        boot.castShadow = true;
-        legPivot.add(boot);
-
-        const bootSole = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.04, 0.25), accentGlowMat);
-        bootSole.position.set(0, -0.56, 0.04);
-        legPivot.add(bootSole);
-
-        return legPivot;
-      }
-
-      const leftLegPivot = createLeg(-0.12);
-      const rightLegPivot = createLeg(0.12);
-
-      // Ground Contact Shadow
-      const shadowRing = new THREE.Mesh(
-        new THREE.CircleGeometry(0.45, 20),
-        new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.35 })
-      );
-      shadowRing.rotation.x = -Math.PI / 2;
-      shadowRing.position.y = 0.03;
-      avatarGroup.add(shadowRing);
-
-      // Floating Robo-Drone Companion
-      const droneGroup = new THREE.Group();
-      droneGroup.position.set(0.85, 2.0, -0.5);
-      scene.add(droneGroup);
-
-      const droneShell = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), jacketMat);
-      droneGroup.add(droneShell);
-
-      const droneEye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), accentGlowMat);
-      droneEye.position.z = 0.16;
-      droneGroup.add(droneEye);
-
-      const droneRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 8, 20), accentGlowMat);
-      droneRing.rotation.x = Math.PI / 2;
-      droneGroup.add(droneRing);
-
-      let droneEnabled = true;
-
-      // Customization Methods
-      function setCharacterRole(role) {
-        if (role === 'explorer') {
-          jacketMat.color.setHex(0xf1f5f9);
-          pantsMat.color.setHex(0x1e3a5f);
-          hairGroup.visible = true;
-          gogglesGroup.visible = true;
-          fullHelmet.visible = false;
-          ropeCoil.visible = true;
-        } else if (role === 'astronaut') {
-          jacketMat.color.setHex(0xffffff);
-          pantsMat.color.setHex(0xe2e8f0);
-          hairGroup.visible = false;
-          gogglesGroup.visible = false;
-          fullHelmet.visible = true;
-          ropeCoil.visible = false;
-        } else if (role === 'diver') {
-          jacketMat.color.setHex(0x0f172a);
-          pantsMat.color.setHex(0x0f172a);
-          hairGroup.visible = false;
-          gogglesGroup.visible = false;
-          fullHelmet.visible = true;
-          ropeCoil.visible = false;
-        } else if (role === 'robo') {
-          jacketMat.color.setHex(0x64748b);
-          pantsMat.color.setHex(0x334155);
-          hairGroup.visible = false;
-          gogglesGroup.visible = true;
-          fullHelmet.visible = false;
-          ropeCoil.visible = false;
-        }
-      }
-
-      function setAccentColor(hexString) {
-        const c = new THREE.Color(hexString);
-        accentGlowMat.color.copy(c);
-        accentGlowMat.emissive.copy(c);
-      }
-
-      function setDroneEnabled(enabled) {
-        droneEnabled = enabled;
-        droneGroup.visible = enabled && walkModeActive;
-      }
-
-      // Movement & Emote State
-      const moveInput = { x: 0, y: 0 };
-      const keys = {};
-      let verticalVelocity = 0;
-      let isGrounded = true;
-      let walkCycle = 0;
-      let walkModeActive = true;
-      let activeEmote = null;
-      let emoteTimer = 0;
-
-      function triggerEmote(type) {
-        if (!walkModeActive) return;
-        activeEmote = type;
-        emoteTimer = type === 'wave' ? 1.8 : 2.6;
-      }
-
-      // Multi-touch Joystick Setup
-      const joystickZone = document.getElementById('joystick-zone');
-      const joystickBase = document.getElementById('joystick-base');
-      const joystickStick = document.getElementById('joystick-stick');
-      const jumpBtn = document.getElementById('jump-btn');
-
-      let activeTouchId = null;
-      const maxRadius = 38;
-
-      function updateJoystickFromTouch(clientX, clientY) {
-        const rect = joystickBase.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-
-        let dx = clientX - centerX;
-        let dy = clientY - centerY;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist > maxRadius) {
-          dx = (dx / dist) * maxRadius;
-          dy = (dy / dist) * maxRadius;
-        }
-
-        joystickStick.style.transform = `translate(${dx}px, ${dy}px)`;
-        moveInput.x = dx / maxRadius;
-        moveInput.y = dy / maxRadius;
-      }
-
-      function resetJoystick() {
-        activeTouchId = null;
-        joystickStick.style.transform = 'translate(0px, 0px)';
-        moveInput.x = 0;
-        moveInput.y = 0;
-      }
-
-      joystickZone.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        if (activeTouchId !== null) return;
-        const touch = e.changedTouches[0];
-        activeTouchId = touch.identifier;
-        updateJoystickFromTouch(touch.clientX, touch.clientY);
-      }, { passive: false });
-
-      joystickZone.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const touch = e.changedTouches[i];
-          if (touch.identifier === activeTouchId) {
-            updateJoystickFromTouch(touch.clientX, touch.clientY);
-            break;
-          }
-        }
-      }, { passive: false });
-
-      joystickZone.addEventListener('touchend', (e) => {
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          if (e.changedTouches[i].identifier === activeTouchId) {
-            resetJoystick();
-            break;
-          }
-        }
-      });
-
-      joystickZone.addEventListener('touchcancel', resetJoystick);
-
-      let mouseDragging = false;
-      joystickZone.addEventListener('mousedown', (e) => {
-        mouseDragging = true;
-        updateJoystickFromTouch(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (mouseDragging) updateJoystickFromTouch(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        if (mouseDragging) {
-          mouseDragging = false;
-          resetJoystick();
-        }
-      });
-
-      function triggerJump() {
-        if (isGrounded && walkModeActive) {
-          verticalVelocity = 7.4;
-          isGrounded = false;
-        }
-      }
-
-      jumpBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        triggerJump();
-      }, { passive: false });
-      jumpBtn.addEventListener('click', triggerJump);
-
-      window.addEventListener('keydown', (e) => {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-        keys[e.code] = true;
-        if (e.code === 'Space') triggerJump();
-      });
-
-      window.addEventListener('keyup', (e) => {
-        keys[e.code] = false;
-      });
-
-      function setWalkMode(enabled) {
-        walkModeActive = enabled;
-        avatarGroup.visible = enabled;
-        droneGroup.visible = enabled && droneEnabled;
-        const controlsEl = document.getElementById('walk-controls');
-        if (enabled) {
-          controlsEl.classList.remove('hidden');
-          controls.minDistance = 3.5;
-          controls.maxDistance = 24;
-          controls.target.set(
-            avatarGroup.position.x,
-            avatarGroup.position.y + 1.3,
-            avatarGroup.position.z
-          );
-        } else {
-          controlsEl.classList.add('hidden');
-          resetJoystick();
-          controls.minDistance = 8;
-          controls.maxDistance = 75;
-        }
-      }
-
-      function update(dt, elapsed) {
-        if (!walkModeActive) return;
-
-        let inputX = moveInput.x;
-        let inputZ = moveInput.y;
-
-        if (keys['KeyA'] || keys['ArrowLeft']) inputX -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) inputX += 1;
-        if (keys['KeyW'] || keys['ArrowUp']) inputZ -= 1;
-        if (keys['KeyS'] || keys['ArrowDown']) inputZ += 1;
-
-        const mag = Math.hypot(inputX, inputZ);
-        if (mag > 1) {
-          inputX /= mag;
-          inputZ /= mag;
-        }
-
-        const moveSpeed = 7.6;
-        const isMoving = mag > 0.08;
-
-        if (isMoving) {
-          activeEmote = null;
-          const forward = new THREE.Vector3();
-          camera.getWorldDirection(forward);
-          forward.y = 0;
-          forward.normalize();
-
-          const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-
-          const moveDir = new THREE.Vector3()
-            .addScaledVector(right, inputX)
-            .addScaledVector(forward, -inputZ)
-            .normalize();
-
-          const nextX = avatarGroup.position.x + moveDir.x * moveSpeed * dt;
-          const nextZ = avatarGroup.position.z + moveDir.z * moveSpeed * dt;
-
-          const distIsland = Math.hypot(nextX, nextZ);
-          const distTowerX = Math.abs(nextX - 0);
-          const distTowerZ = Math.abs(nextZ - 2);
-          const insideTower = distTowerX < 3.4 && distTowerZ < 3.4;
-          const insideLava = Math.hypot(nextX - 16, nextZ + 12) < 2.2;
-
-          if (distIsland < 38.5 && !insideTower && !insideLava) {
-            avatarGroup.position.x = nextX;
-            avatarGroup.position.z = nextZ;
-
-            controls.target.x += moveDir.x * moveSpeed * dt;
-            controls.target.z += moveDir.z * moveSpeed * dt;
-            camera.position.x += moveDir.x * moveSpeed * dt;
-            camera.position.z += moveDir.z * moveSpeed * dt;
-          }
-
-          const targetAngle = Math.atan2(moveDir.x, moveDir.z);
-          let diff = targetAngle - avatarGroup.rotation.y;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          avatarGroup.rotation.y += diff * Math.min(1, dt * 12);
-
-          // Walking Limb Swing
-          walkCycle += dt * 11;
-          const swing = Math.sin(walkCycle) * 0.65;
-          leftLegPivot.rotation.x = swing;
-          rightLegPivot.rotation.x = -swing;
-          leftArmPivot.rotation.x = -swing * 0.75;
-          leftArmPivot.rotation.z = 0;
-          rightArmPivot.rotation.x = swing * 0.5 - 0.35; // Holds compass forward slightly
-          rightArmPivot.rotation.z = 0;
-          bodyRig.position.y = Math.abs(Math.sin(walkCycle)) * 0.04;
-          bodyRig.rotation.y = 0;
-        } else if (activeEmote && emoteTimer > 0) {
-          emoteTimer -= dt;
-          if (activeEmote === 'wave') {
-            rightArmPivot.rotation.z = -2.4 + Math.sin(elapsed * 14) * 0.35;
-            rightArmPivot.rotation.x = -0.2;
-            leftArmPivot.rotation.x *= 0.85;
-            leftLegPivot.rotation.x *= 0.85;
-            rightLegPivot.rotation.x *= 0.85;
-          } else if (activeEmote === 'dance') {
-            bodyRig.position.y = Math.abs(Math.sin(elapsed * 10)) * 0.14;
-            bodyRig.rotation.y = Math.sin(elapsed * 5) * 0.45;
-            leftArmPivot.rotation.z = 1.6 + Math.sin(elapsed * 10) * 0.5;
-            rightArmPivot.rotation.z = -1.6 - Math.sin(elapsed * 10) * 0.5;
-            leftLegPivot.rotation.x = Math.sin(elapsed * 10) * 0.35;
-            rightLegPivot.rotation.x = -Math.sin(elapsed * 10) * 0.35;
-          }
-          if (emoteTimer <= 0) activeEmote = null;
-        } else {
-          // Idle stance (holding compass)
-          leftLegPivot.rotation.x *= 0.85;
-          rightLegPivot.rotation.x *= 0.85;
-          leftArmPivot.rotation.x *= 0.85;
-          leftArmPivot.rotation.z *= 0.85;
-          rightArmPivot.rotation.z *= 0.85;
-          rightArmPivot.rotation.x += (-0.55 - rightArmPivot.rotation.x) * 0.15;
-          bodyRig.rotation.y *= 0.85;
-          bodyRig.position.y = Math.sin(elapsed * 2.5) * 0.025;
-        }
-
-        // Gravity & Ground Elevation
-        const groundY = Math.max(0.05, getTerrainHeight(avatarGroup.position.x, avatarGroup.position.z));
-        verticalVelocity -= 18.5 * dt;
-        avatarGroup.position.y += verticalVelocity * dt;
-
-        if (avatarGroup.position.y <= groundY) {
-          avatarGroup.position.y = groundY;
-          verticalVelocity = 0;
-          isGrounded = true;
-        }
-
-        // Smoothly follow avatar with Robo-Drone companion
-        if (droneEnabled) {
-          const desiredDronePos = new THREE.Vector3(
-            avatarGroup.position.x + Math.cos(avatarGroup.rotation.y) * 0.85,
-            avatarGroup.position.y + 1.95 + Math.sin(elapsed * 3.2) * 0.14,
-            avatarGroup.position.z - Math.sin(avatarGroup.rotation.y) * 0.85
-          );
-          droneGroup.position.lerp(desiredDronePos, Math.min(1, dt * 6));
-          droneGroup.rotation.y = avatarGroup.rotation.y;
-          droneRing.rotation.z = elapsed * 4;
-        }
-
-        const desiredTargetY = avatarGroup.position.y + 1.3;
-        const deltaY = desiredTargetY - controls.target.y;
-        controls.target.y += deltaY * Math.min(1, dt * 10);
-        camera.position.y += deltaY * Math.min(1, dt * 10);
-      }
-
-      return {
-        update,
-        setWalkMode,
-        isWalkMode: () => walkModeActive,
-        setCharacterRole,
-        setAccentColor,
-        setDroneEnabled,
-        triggerEmote
-      };
-    }
-
-    // ==========================================
-    // 4. MAIN SCENE, CONTROLS & UI BINDINGS
-    // ==========================================
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0ea5e9);
-    scene.fog = new THREE.FogExp2(0x38bdf8, 0.0085);
-
-    const camera = new THREE.PerspectiveCamera(
-      55,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      300
-    );
-    camera.position.set(0, 7.2, 21);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.appendChild(renderer.domElement);
-
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.05);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    sunLight.position.set(28, 42, 24);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 1024;
-    sunLight.shadow.mapSize.height = 1024;
-    sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 110;
-    const d = 38;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    scene.add(sunLight);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI * 0.47;
-    controls.minDistance = 3.5;
-    controls.maxDistance = 24;
-    controls.target.set(0, 2.2, 12);
-
-    const island = buildIsland(scene);
-    const tower = buildTower(scene);
-    const avatar = createAvatarController(scene, camera, controls);
-
-    // Camera Presets
-    const CAMERA_PRESETS = {
-      overview: { pos: [0, 32, 46], target: [0, 4, 0] },
-      tower: { pos: [12, 11, 15], target: [0, 7.5, 2] },
-      volcano: { pos: [29, 16, 4], target: [16, 8, -12] },
-      waterfall: { pos: [-25, 11, 8], target: [-14, 6, -5] },
-      peak: { pos: [-28, 22, -26], target: [-15, 12, -13] }
-    };
-
-    let cameraTransition = null;
-
-    function flyToPreset(key) {
-      const preset = CAMERA_PRESETS[key];
-      if (!preset) return;
-
-      if (avatar.isWalkMode()) {
-        setMode(false);
-      }
-
-      cameraTransition = {
-        targetPos: new THREE.Vector3(...preset.pos),
-        targetLook: new THREE.Vector3(...preset.target)
-      };
-    }
-
-    const modeToggleBtn = document.getElementById('mode-toggle-btn');
-    const modeIcon = document.getElementById('mode-icon');
-    const modeLabel = document.getElementById('mode-label');
-
-    function setMode(walkEnabled) {
-      cameraTransition = null;
-      avatar.setWalkMode(walkEnabled);
-
-      if (walkEnabled) {
-        modeToggleBtn.classList.add('active');
-        modeIcon.textContent = '🚶';
-        modeLabel.textContent = 'Walk';
-      } else {
-        modeToggleBtn.classList.remove('active');
-        modeIcon.textContent = '🚁';
-        modeLabel.textContent = 'Drone';
-      }
-      updateHudStats();
-    }
-
-    modeToggleBtn.addEventListener('click', () => {
-      setMode(!avatar.isWalkMode());
-    });
-
-    document.querySelectorAll('.cam-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        flyToPreset(btn.dataset.preset);
-      });
-    });
-
-    // Character Customizer UI
-    const customizeBtn = document.getElementById('customize-btn');
-    const customizerPanel = document.getElementById('customizer-panel');
-    const closeCustomizerBtn = document.getElementById('close-customizer-btn');
-    const droneToggleBtn = document.getElementById('drone-toggle-btn');
-    let droneOn = true;
-
-    customizeBtn.addEventListener('click', () => {
-      customizerPanel.classList.toggle('hidden');
-      if (!avatar.isWalkMode()) setMode(true);
-    });
-
-    closeCustomizerBtn.addEventListener('click', () => {
-      customizerPanel.classList.add('hidden');
-    });
-
-    document.querySelectorAll('.role-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.role-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        avatar.setCharacterRole(btn.dataset.role);
-        showToast(`Equipped ${btn.textContent.trim()}`);
-      });
-    });
-
-    document.querySelectorAll('.swatch-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.swatch-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        avatar.setAccentColor(btn.dataset.color);
-      });
-    });
-
-    droneToggleBtn.addEventListener('click', () => {
-      droneOn = !droneOn;
-      droneToggleBtn.textContent = droneOn ? 'ON' : 'OFF';
-      droneToggleBtn.classList.toggle('active', droneOn);
-      avatar.setDroneEnabled(droneOn);
-    });
-
-    // Emote Buttons
-    document.getElementById('wave-btn').addEventListener('click', () => avatar.triggerEmote('wave'));
-    document.getElementById('dance-btn').addEventListener('click', () => avatar.triggerEmote('dance'));
-
-    // Raycasting for Tapping Flats
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    });
-
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (moveDist > 8) return;
-
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(tower.flatMeshes, false);
-
-      if (hits.length > 0) {
-        openFlatModal(hits[0].object.userData);
-      }
-    });
-
-    // Flat Modal Logic
-    const flatModal = document.getElementById('flat-modal');
-    const closeModalBtn = document.getElementById('close-modal-btn');
-    const flatFloorTag = document.getElementById('flat-floor-tag');
-    const flatTitle = document.getElementById('flat-title');
-    const flatViewDesc = document.getElementById('flat-view-desc');
-    const flatStatusBox = document.getElementById('flat-status-box');
-    const flatOwnerLabel = document.getElementById('flat-owner-label');
-    const claimForm = document.getElementById('claim-form');
-    const residentNameInput = document.getElementById('resident-name');
-    const releaseBtn = document.getElementById('release-btn');
-    const statusText = document.getElementById('status-text');
-    const toastEl = document.getElementById('toast');
-
-    let selectedFlat = null;
-    let toastTimer = null;
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
-    }
-
-    function updateHudStats() {
-      const stats = tower.getStats();
-      const modeStr = avatar.isWalkMode() ? 'Walk Mode' : 'Drone View';
-      statusText.textContent = `${stats.available}/${stats.total} Flats • ${modeStr}`;
-    }
-
-    function openFlatModal(flatData) {
-      selectedFlat = flatData;
-      const owner = tower.getOwner(flatData.flatId);
-
-      flatFloorTag.textContent = `FLOOR ${flatData.floor} • ${flatData.wing.toUpperCase()}`;
-      flatTitle.textContent = flatData.flatId;
-      flatViewDesc.textContent = flatData.description;
-
-      if (owner) {
-        flatStatusBox.className = 'status-box claimed';
-        flatOwnerLabel.textContent = `Owned by ${owner}`;
-        claimForm.classList.add('hidden');
-        releaseBtn.classList.remove('hidden');
-      } else {
-        flatStatusBox.className = 'status-box available';
-        flatOwnerLabel.textContent = 'Available to Claim';
-        claimForm.classList.remove('hidden');
-        releaseBtn.classList.add('hidden');
-        residentNameInput.value = '';
-      }
-
-      flatModal.classList.remove('hidden');
-    }
-
-    function closeFlatModal() {
-      flatModal.classList.add('hidden');
-      selectedFlat = null;
-    }
-
-    closeModalBtn.addEventListener('click', closeFlatModal);
-    flatModal.addEventListener('click', (e) => {
-      if (e.target === flatModal) closeFlatModal();
-    });
-
-    claimForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!selectedFlat) return;
-      const name = residentNameInput.value.trim();
-      if (!name) return;
-
-      tower.claimFlat(selectedFlat.flatId, name);
-      updateHudStats();
-      showToast(`🎉 ${selectedFlat.flatId} claimed by ${name}!`);
-      closeFlatModal();
-    });
-
-    releaseBtn.addEventListener('click', () => {
-      if (!selectedFlat) return;
-      const id = selectedFlat.flatId;
-      tower.releaseFlat(id);
-      updateHudStats();
-      showToast(`${id} is now available again.`);
-      closeFlatModal();
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    const clock = new THREE.Clock();
-    updateHudStats();
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
-
-      island.updateEnvironment(elapsed);
-      avatar.update(dt, elapsed);
-
-      if (cameraTransition) {
-        camera.position.lerp(cameraTransition.targetPos, 0.08);
-        controls.target.lerp(cameraTransition.targetLook, 0.08);
-        if (camera.position.distanceTo(cameraTransition.targetPos) < 0.25) {
-          cameraTransition = null;
-        }
-      }
-
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    animate();
-  </script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

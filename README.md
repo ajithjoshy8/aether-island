@@ -1,53 +1,14 @@
-# Aether Island
+# Aether Island 2.0
 
-A browser-based 3D island experience built with Three.js. This project preserves the original Residents' Tower and its 24-flat apartment claiming flow.
+A redesigned, mobile-and-PC-ready 3D open-world browser game built with **Three.js**, preserving the 24-apartment **Residents' Tower** claiming system while expanding the island with dynamic weather, vehicles, quests, NPC residents, shops, outfits, and a live radar mini-map.
 
-## Current project features
+## Folder Structure
 
-- Procedural island terrain with a beach, mountain, volcano, waterfall and lagoon
-- Animated ocean, waterfall and volcano smoke/lava
-- Walk mode with keyboard and mobile joystick controls
-- Drone camera presets
-- Residents' Tower with 6 floors and 24 selectable flats
-- Flat claim/release modal and browser-local persistence
-
-## First visual upgrade
-
-- ACES filmic tone mapping and sRGB output
-- Improved daylight, sky fill and shadow quality
-- Adaptive rendering resolution and shadow-map size for mobile vs desktop
-- Smoother terrain shading, richer water material, tropical palms/broadleaf trees and scattered rocks
-- Residents' Tower facade trims, balcony details and glass railings
-- Pause the render loop while the browser tab is hidden
-
-## Run locally
-
-The page uses an import map to load Three.js from unpkg. From this folder, run:
-
-```bash
-npm install
-npm run start
-```
-
-Then open the local URL printed by the server. For best results, use a current desktop or mobile browser with WebGL enabled.
-
-## Important data limitation
-
-Apartment claims are currently stored in `localStorage` on the visitor's device. They are not yet shared between devices or players. Shared ownership requires a backend service and server-side validation; multiplayer is a later development milestone.
-
-## Suggested next milestones
-
-1. Replace the placeholder explorer with a rigged, animated character and third-person camera controls.
-2. Add terrain texture layers, better shoreline, detailed buildings, roads and points of interest.
-3. Add swimming, vehicles and interaction prompts.
-4. Add server-backed accounts and apartment ownership.
-5. Add multiplayer presence, chat and moderation.
-6. Add missions, inventory, NPC routines, wildlife and save/load.
-7. Profile and tune quality presets for low/mid/high-end phones and PCs.
-
-
-## Updating the existing GitHub repository
-
-This archive is intended to replace the matching project files in your existing `aether-island` repository, not create a new repository. Keep the same folder structure (`css/` and `js/`). Before replacing files, download a copy of the current repository as a backup. Upload the extracted files and folders, then commit the changes.
-
-The `localStorage` apartment claim data lives in each browser and is not part of the source files. Replacing the project files does not create shared ownership or a multiplayer database.
+- `index.html` — Main HTML shell, HUD, radar mini-map, drawers, and modals
+- `css/style.css` — Responsive PC & mobile glassmorphic UI and touch controls
+- `js/world.js` — Multi-biome terrain heightmap, animated ocean, palms/pines, volcano, waterfall, and dynamic weather particles
+- `js/tower.js` — 6-floor Residents' Tower with all 24 claimable apartments (`Flat 101`–`Flat 604`) and `localStorage` persistence
+- `js/character.js` — Articulated explorer character rig, outfits, emotes, Hover-Buggy, Speedboat, and `assets/character.glb` support
+- `js/gameplay.js` — Interactive NPCs, Harbor Market shop, collectible Aether Coins, and exploration quests
+- `js/main.js` — Scene loop, weather/lighting controller, radar renderer, and UI state
+- `assets/` — Drop any custom rigged `.glb` model here named `character.glb` to automatically override the built-in character rig
