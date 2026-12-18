@@ -1,227 +1,336 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aether Island 2.0 — Open World & Residents' Tower</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Edge of Ember — Step 2</title>
+<style>
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a1116;color:#f4efe2;font:600 12px system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#err{position:fixed;top:0;left:0;right:0;z-index:99;display:none;padding:10px;background:#a61b1b;color:#fff;font-size:12px}
+#hud{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
+#hud>*{position:absolute;pointer-events:auto}
+#top{left:10px;top:10px;background:#101820c8;border:1px solid #ffffff26;border-radius:10px;padding:8px 10px;pointer-events:none!important;max-width:240px}
+#radar{right:10px;top:10px;width:116px;height:116px;border-radius:50%;border:2px solid #d8cba8;background:#26392e}
+#joy{left:18px;bottom:24px;width:126px;height:126px;border-radius:50%;border:2px solid #ffffff66;background:#00000044;touch-action:none}
+#knob{position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;background:#ffffff88;pointer-events:none}
+#actions{right:14px;bottom:24px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:220px}
+button{font:inherit;color:inherit;background:#15202ad8;border:1px solid #ffffff38;border-radius:10px;padding:10px 12px;touch-action:none;cursor:pointer}
+#modal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:78vh;overflow:auto;background:#16202af5;border:1px solid #d8cba8;border-radius:12px;padding:14px;z-index:20}
+#modal h3{margin-bottom:8px;font-size:15px}
+#modal p{margin:6px 0;line-height:1.4;font-weight:500}
+#modal button{display:block;width:100%;margin-top:8px;text-align:left}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-  <div id="canvas-container"></div>
-
-  <!-- Top HUD -->
-  <header class="hud-top">
-    <div class="hud-left">
-      <div class="brand-badge">
-        <div class="brand-dot" id="weather-dot"></div>
-        <div>
-          <h1>AETHER ISLAND</h1>
-          <p id="status-text">24/24 Flats Available • Clear Day</p>
-        </div>
-      </div>
-
-      <div class="stats-pill" title="Aether Coins & Quest Progress">
-        <span>🪙 <strong id="coin-count">150</strong></span>
-        <span class="divider">|</span>
-        <span>📜 <strong id="quest-count">0/3</strong></span>
-      </div>
-    </div>
-
-    <div class="hud-actions">
-      <button id="btn-map" class="icon-pill" type="button" title="Island Map (M)">🗺️</button>
-      <button id="btn-inventory" class="icon-pill" type="button" title="Inventory & Outfits (I)">🎒</button>
-      <button id="btn-quests" class="icon-pill" type="button" title="Quests (Q)">📜</button>
-      <button id="btn-settings" class="icon-pill" type="button" title="Weather & Settings">⚙️</button>
-      <button id="btn-mode" class="pill-btn active" type="button">
-        <span id="mode-icon">🚶</span>
-        <span id="mode-label">Walk</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Mini-Map Radar (Top-Left below HUD) -->
-  <div id="minimap-wrap" class="minimap-wrap" title="Tap to open full Island Map">
-    <canvas id="minimap-canvas" width="120" height="120"></canvas>
-    <span class="minimap-label">RADAR</span>
+<div id="err"></div>
+<div id="hud">
+  <div id="top">
+    <div id="zone">South Cove · Step 2</div>
+    <div id="coords">Pos: 0, 940</div>
+    <div id="bagSummary">Bag: 0 items</div>
+    <div id="toast" style="color:#ffd166;margin-top:3px"></div>
   </div>
-
-  <!-- Contextual Interaction Prompt (Vehicles, NPCs, Shops, Tower) -->
-  <div id="interact-prompt" class="interact-prompt hidden">
-    <button id="interact-btn" class="interact-btn" type="button">
-      <span id="interact-icon">⚡</span>
-      <span id="interact-text">Interact [E]</span>
-    </button>
+  <canvas id="radar" width="232" height="232"></canvas>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="actions">
+    <button id="actBtn" type="button">✋ Gather</button>
+    <button id="bagBtn" type="button">🎒 Bag</button>
+    <button id="camBtn" type="button">Cam</button>
+    <button id="homeBtn" type="button">Cove</button>
   </div>
+  <div id="modal" hidden></div>
+</div>
 
-  <!-- Mobile & Touch Controls (Walk / Drive Mode) -->
-  <div id="walk-controls" class="walk-controls">
-    <div id="joystick-zone" class="joystick-zone">
-      <div id="joystick-base" class="joystick-base">
-        <div id="joystick-stick" class="joystick-stick"></div>
-      </div>
-      <span class="control-hint" id="joystick-hint">MOVE</span>
-    </div>
+<script type="module">
+import * as THREE from 'three';
 
-    <div class="action-cluster">
-      <div class="emote-row" id="emote-row">
-        <button class="emote-btn" data-emote="wave" type="button" title="Wave">👋</button>
-        <button class="emote-btn" data-emote="dance" type="button" title="Dance">🕺</button>
-        <button class="emote-btn" data-emote="cheer" type="button" title="Cheer">🙌</button>
-      </div>
-      <button id="jump-btn" class="jump-btn" type="button">JUMP</button>
-    </div>
-  </div>
+const showErr = msg => {
+  const el = document.getElementById('err');
+  el.style.display = 'block';
+  el.textContent = 'Error: ' + msg;
+};
+addEventListener('error', e => showErr(e.message || 'Script error'));
+addEventListener('unhandledrejection', e => showErr(String(e.reason || 'Promise rejected')));
 
-  <!-- Drawer 1: Inventory, Character Outfits & Customizer -->
-  <aside id="drawer-inventory" class="drawer-panel hidden">
-    <div class="drawer-header">
-      <h2>🎒 Explorer Gear & Outfits</h2>
-      <button class="close-drawer" data-close="drawer-inventory" type="button">✕</button>
-    </div>
+const PLACES = [
+  { n: 'Beached Trawler', z: 'South Cove', x: 20, y: 1003, c: 0xffa640 },
+  { n: 'Fallen Colossus', z: 'Central Timberland', x: 0, y: 100, c: 0x8dff7a },
+  { n: 'Red Spire', z: 'West Quarry', x: -750, y: 0, c: 0xff5540 },
+  { n: 'Sunken Lighthouse', z: 'East Marsh', x: 750, y: 80, c: 0x58d8ff },
+  { n: 'Summit Radio Mast', z: 'North Peak', x: 0, y: -750, c: 0xd58cff },
+  { n: 'Forgotten Village', z: 'Forgotten Island', x: 1900, y: 250, c: 0xffd24a },
+  { n: 'Ember Quarry', z: 'Ashen Highlands', x: 200, y: -1950, c: 0xff7a3a },
+  { n: 'Research Station', z: 'Research Zone', x: -1900, y: -250, c: 0x6ee7b7 },
+  { n: 'The Ember Stone', z: 'Outer Reach', x: -1500, y: 1700, c: 0xff4fd8 }
+];
 
-    <div class="drawer-section">
-      <span class="section-label">Outfit & Archetype</span>
-      <div class="grid-2">
-        <button class="choice-btn active" data-outfit="explorer" type="button">🧭 Trail Explorer</button>
-        <button class="choice-btn" data-outfit="captain" type="button">⚓ Harbor Captain</button>
-        <button class="choice-btn" data-outfit="volcanist" type="button">🌋 Thermal Suit</button>
-        <button class="choice-btn" data-outfit="cyber" type="button">💠 Aether Nomad</button>
-      </div>
-    </div>
+const clamp = THREE.MathUtils.clamp;
+const smooth = THREE.MathUtils.smoothstep;
+const hash = (x, y) => {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+const noise = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y);
+  const u = smooth(x - i, 0, 1), v = smooth(y - j, 0, 1);
+  const L = THREE.MathUtils.lerp;
+  return L(L(hash(i, j), hash(i + 1, j), u), L(hash(i, j + 1), hash(i + 1, j + 1), u), v);
+};
+const nearPlace = (x, z, idx, r) => Math.exp(-((x - PLACES[idx].x) ** 2 + (z - PLACES[idx].y) ** 2) / (r * r));
 
-    <div class="drawer-section">
-      <span class="section-label">Accent Energy Color</span>
-      <div class="swatch-row">
-        <button class="swatch-btn active" data-color="#38bdf8" style="background:#38bdf8;"></button>
-        <button class="swatch-btn" data-color="#f97316" style="background:#f97316;"></button>
-        <button class="swatch-btn" data-color="#10b981" style="background:#10b981;"></button>
-        <button class="swatch-btn" data-color="#f43f5e" style="background:#f43f5e;"></button>
-        <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;"></button>
-      </div>
-    </div>
+function heightAt(x, z) {
+  let h = 3 + noise(x / 230, z / 230) * 18 + noise(x / 70, z / 70) * 5 + nearPlace(x, z, 4, 260) * 120;
+  h += (2 - h) * nearPlace(x, z, 3, 240);
+  h += (4 - h) * nearPlace(x, z, 0, 200);
+  const edge = smooth(Math.hypot(x, z), 900, 1200);
+  return h * (1 - edge) - 8 * edge;
+}
 
-    <div class="drawer-section">
-      <span class="section-label">Backpack Inventory</span>
-      <div id="inventory-list" class="inventory-list"></div>
-    </div>
-  </aside>
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
 
-  <!-- Drawer 2: Quests & Island Activities -->
-  <aside id="drawer-quests" class="drawer-panel hidden">
-    <div class="drawer-header">
-      <h2>📜 Island Quests</h2>
-      <button class="close-drawer" data-close="drawer-quests" type="button">✕</button>
-    </div>
-    <p class="drawer-sub">Explore landmarks, talk to residents, and earn Aether Coins.</p>
-    <div id="quest-list" class="quest-list"></div>
-  </aside>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc8df);
+scene.fog = new THREE.Fog(0x9fc8df, 110, 680);
 
-  <!-- Drawer 3: Full Island Map & Fast Travel -->
-  <aside id="drawer-map" class="drawer-panel hidden">
-    <div class="drawer-header">
-      <h2>🗺️ Aether Island Map</h2>
-      <button class="close-drawer" data-close="drawer-map" type="button">✕</button>
-    </div>
-    <p class="drawer-sub">Tap a landmark to fast-travel or switch to Drone View.</p>
-    <div class="grid-2">
-      <button class="choice-btn" data-tp="plaza" type="button">🏢 Residents' Tower</button>
-      <button class="choice-btn" data-tp="beach" type="button">🏖️ South Lagoon</button>
-      <button class="choice-btn" data-tp="volcano" type="button">🌋 Caldera Rim</button>
-      <button class="choice-btn" data-tp="waterfall" type="button">💧 Crystal Falls</button>
-      <button class="choice-btn" data-tp="peak" type="button">🏔️ Frost Peak</button>
-      <button class="choice-btn" data-tp="shop" type="button">🛍️ Harbor Market</button>
-    </div>
-  </aside>
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.3, 2400);
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x564732, 1.05));
+const sun = new THREE.DirectionalLight(0xffe4b5, 1.9);
+sun.position.set(60, 90, 40);
+scene.add(sun);
 
-  <!-- Drawer 4: Environment, Weather & Performance Settings -->
-  <aside id="drawer-settings" class="drawer-panel hidden">
-    <div class="drawer-header">
-      <h2>⚙️ World & Graphics</h2>
-      <button class="close-drawer" data-close="drawer-settings" type="button">✕</button>
-    </div>
+const SIZE = 2500, SEG = 160;
+const terrainGeo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG).rotateX(-Math.PI / 2);
+const tPos = terrainGeo.attributes.position, tCol = [], col = new THREE.Color();
+for (let i = 0; i < tPos.count; i++) {
+  const x = tPos.getX(i), z = tPos.getZ(i), h = heightAt(x, z);
+  tPos.setY(i, h);
+  col.set(h < 1.5 ? 0xd8bd7e : h > 70 ? 0xe5ecef : h > 24 ? 0x6b7268 : 0x5b7d42);
+  tCol.push(col.r, col.g, col.b);
+}
+terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(tCol, 3));
+terrainGeo.computeVertexNormals();
+scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshLambertMaterial({ vertexColors: true })));
 
-    <div class="drawer-section">
-      <span class="section-label">Dynamic Weather</span>
-      <div class="grid-2">
-        <button class="choice-btn active" data-weather="clear" type="button">☀️ Clear Sky</button>
-        <button class="choice-btn" data-weather="sunset" type="button">🌅 Golden Sunset</button>
-        <button class="choice-btn" data-weather="rain" type="button">🌧️ Tropical Rain</button>
-        <button class="choice-btn" data-weather="night" type="button">🌙 Starry Night</button>
-      </div>
-    </div>
+const sea = new THREE.Mesh(
+  new THREE.PlaneGeometry(5200, 5200).rotateX(-Math.PI / 2),
+  new THREE.MeshLambertMaterial({ color: 0x2b7490, transparent: true, opacity: 0.82 })
+);
+sea.position.y = -0.5;
+scene.add(sea);
 
-    <div class="drawer-section">
-      <span class="section-label">Graphics & Performance</span>
-      <div class="grid-2">
-        <button class="choice-btn active" data-quality="high" type="button">✨ High (Shadows)</button>
-        <button class="choice-btn" data-quality="lite" type="button">⚡ Battery Saver</button>
-      </div>
-    </div>
+// Landmark markers + vertical beacons
+for (const p of PLACES) {
+  const g = new THREE.Group();
+  g.position.set(p.x, heightAt(p.x, p.y), p.y);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.2, 3, 7), new THREE.MeshLambertMaterial({ color: p.c }));
+  base.position.y = 1.5;
+  g.add(base);
+  const beacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.1, 1.1, 160, 8),
+    new THREE.MeshBasicMaterial({ color: p.c, transparent: true, opacity: 0.2, depthWrite: false, fog: false })
+  );
+  beacon.position.y = 80;
+  g.add(beacon);
+  scene.add(g);
+}
 
-    <div class="drawer-section">
-      <span class="section-label">Multiplayer Session</span>
-      <div class="mp-box">
-        <span class="mp-dot"></span>
-        <span id="mp-status">Local Sandbox • Sync-Ready Architecture</span>
-      </div>
-    </div>
-  </aside>
+// Gatherable resource nodes
+const NODE_COLORS = { wood: 0x8b5a2b, stone: 0x9ca3af, berry: 0xd0284a, fiber: 0x84cc16 };
+let seed = 3;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const nodes = Array.from({ length: 90 }, (_, i) => {
+  const p = PLACES[i % 5];
+  const a = rnd() * Math.PI * 2;
+  const r = 12 + rnd() * 65;
+  const type = ['wood', 'stone', 'berry', 'fiber'][i % 4];
+  const x = p.x + Math.cos(a) * r;
+  const z = p.y + Math.sin(a) * r;
+  const mesh = new THREE.Mesh(
+    type === 'wood' ? new THREE.CylinderGeometry(0.35, 0.4, 2.2, 6) : new THREE.IcosahedronGeometry(0.85, 0),
+    new THREE.MeshLambertMaterial({ color: NODE_COLORS[type] })
+  );
+  if (type === 'wood') mesh.rotation.z = Math.PI / 2;
+  mesh.position.set(x, heightAt(x, z) + 0.6, z);
+  scene.add(mesh);
+  return { type, x, z, until: 0, mesh };
+});
 
-  <!-- Flat Inspection & Claim Modal (Retains all 24 Flats & Ownership) -->
-  <aside id="flat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span id="flat-floor-tag" class="floor-tag">FLOOR 1</span>
-          <h2 id="flat-title">Flat 101</h2>
-        </div>
-        <button id="close-modal-btn" class="close-btn" type="button">✕</button>
-      </div>
+const player = new THREE.Group();
+const bodyMesh = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.42, 1.1, 4, 8),
+  new THREE.MeshStandardMaterial({ color: 0x5d6b3a, roughness: 0.8 })
+);
+bodyMesh.position.y = 0.98;
+player.add(bodyMesh);
+scene.add(player);
 
-      <p id="flat-view-desc" class="flat-desc"></p>
+const state = {
+  x: 0, z: 940, yaw: 0, camMode: 0, toast: '', toastUntil: 0,
+  inv: { wood: 0, stone: 0, berry: 2, fiber: 0 },
+  found: [0]
+};
+function say(msg) { state.toast = msg; state.toastUntil = performance.now() / 1000 + 3.5; }
+function saveState() {
+  try { localStorage.setItem('ember.step2', JSON.stringify({ x: state.x, z: state.z, inv: state.inv, found: state.found })); } catch {}
+}
+try {
+  const raw = JSON.parse(localStorage.getItem('ember.step2') || 'null');
+  if (raw && Number.isFinite(raw.x) && Number.isFinite(raw.z) && raw.inv && typeof raw.inv === 'object') {
+    state.x = clamp(raw.x, -2200, 2200);
+    state.z = clamp(raw.z, -2200, 2200);
+    state.inv = { wood: 0, stone: 0, berry: 2, fiber: 0, ...raw.inv };
+    if (Array.isArray(raw.found)) state.found = raw.found;
+  }
+} catch {}
 
-      <div id="flat-status-box" class="status-box available">
-        <span class="status-indicator"></span>
-        <span id="flat-owner-label">Available to Claim</span>
-      </div>
+const keys = new Set(), joy = { x: 0, y: 0 };
+let dragging = false, lastX = 0, lastY = 0, pitch = 0.35, modalOpen = false;
 
-      <form id="claim-form" class="claim-form">
-        <label for="resident-name">Resident Name</label>
-        <input id="resident-name" type="text" maxlength="24" placeholder="Enter your name..." autocomplete="off" required />
-        <button type="submit" class="primary-btn">Claim Apartment (Free)</button>
-      </form>
+function gatherNearest() {
+  const nowSec = performance.now() / 1000;
+  const hit = nodes.find(n => n.until <= nowSec && Math.hypot(n.x - state.x, n.z - state.z) < 5.5);
+  if (!hit) { say('Nothing within reach'); return; }
+  hit.until = nowSec + 60;
+  hit.mesh.visible = false;
+  state.inv[hit.type] = (state.inv[hit.type] || 0) + 2;
+  say(`+2 ${hit.type}`);
+  saveState();
+}
 
-      <button id="release-btn" class="secondary-btn hidden" type="button">Release Ownership</button>
-    </div>
-  </aside>
+function openBag() {
+  modalOpen = true;
+  const modal = document.getElementById('modal');
+  const entries = Object.entries(state.inv).filter(([, q]) => q > 0);
+  modal.innerHTML =
+    '<h3>Backpack</h3>' +
+    (entries.length ? entries.map(([k, q]) => `<p><b>${k}</b> × ${q}</p>`).join('') : '<p>Empty. Walk near a node and tap Gather.</p>') +
+    '<button id="closeBag" type="button">Close</button>';
+  modal.hidden = false;
+  document.getElementById('closeBag').onclick = () => { modal.hidden = true; modalOpen = false; };
+}
 
-  <!-- Shop & NPC Dialogue Modal -->
-  <aside id="npc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span id="npc-role-tag" class="floor-tag">ISLAND RESIDENT</span>
-          <h2 id="npc-name">Kai — Harbor Guide</h2>
-        </div>
-        <button id="close-npc-btn" class="close-btn" type="button">✕</button>
-      </div>
-      <p id="npc-dialogue" class="flat-desc"></p>
-      <div id="shop-items" class="shop-items hidden"></div>
-      <button id="npc-action-btn" class="primary-btn" type="button">Got it!</button>
-    </div>
-  </aside>
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+});
+addEventListener('keydown', e => {
+  keys.add(e.code);
+  if (e.code === 'KeyE' || e.code === 'KeyF') gatherNearest();
+  if (e.code === 'Tab') { e.preventDefault(); modalOpen ? (document.getElementById('modal').hidden = true, modalOpen = false) : openBag(); }
+});
+addEventListener('keyup', e => keys.delete(e.code));
 
-  <!-- Toast Notification -->
-  <div id="toast" class="toast hidden"></div>
+const joyEl = document.getElementById('joy'), knobEl = document.getElementById('knob');
+function updateJoy(e) {
+  const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+  const mag = Math.hypot(dx, dy);
+  if (mag > 1) { dx /= mag; dy /= mag; }
+  joy.x = dx; joy.y = dy;
+  knobEl.style.transform = `translate(${dx * 34}px, ${dy * 34}px)`;
+}
+joyEl.addEventListener('pointerdown', e => { joyEl.setPointerCapture(e.pointerId); updateJoy(e); });
+joyEl.addEventListener('pointermove', e => { if (joyEl.hasPointerCapture(e.pointerId)) updateJoy(e); });
+joyEl.addEventListener('lostpointercapture', () => { joy.x = joy.y = 0; knobEl.style.transform = ''; });
 
-  <script type="module" src="js/main.js"></script>
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  state.yaw -= (e.clientX - lastX) * 0.006;
+  pitch = clamp(pitch + (e.clientY - lastY) * 0.004, 0.08, 1.05);
+  lastX = e.clientX; lastY = e.clientY;
+});
+addEventListener('pointerup', () => { dragging = false; });
+
+document.getElementById('actBtn').addEventListener('click', gatherNearest);
+document.getElementById('bagBtn').addEventListener('click', openBag);
+document.getElementById('camBtn').addEventListener('click', () => {
+  state.camMode = (state.camMode + 1) % 2;
+  say(state.camMode ? 'Close camera' : 'Wide camera');
+});
+document.getElementById('homeBtn').addEventListener('click', () => {
+  state.x = 0; state.z = 940;
+  say('Returned to South Cove');
+});
+
+const radarCtx = document.getElementById('radar').getContext('2d');
+function drawRadar() {
+  radarCtx.clearRect(0, 0, 232, 232);
+  radarCtx.fillStyle = '#294034';
+  radarCtx.fillRect(0, 0, 232, 232);
+  for (const p of PLACES) {
+    const dx = (p.x - state.x) / 900 * 105;
+    const dy = (p.y - state.z) / 900 * 105;
+    const len = Math.hypot(dx, dy);
+    const sx = len > 105 ? dx / len * 105 : dx;
+    const sy = len > 105 ? dy / len * 105 : dy;
+    radarCtx.fillStyle = '#' + p.c.toString(16).padStart(6, '0');
+    radarCtx.beginPath();
+    radarCtx.arc(116 + sx, 116 + sy, 5, 0, Math.PI * 2);
+    radarCtx.fill();
+  }
+  radarCtx.fillStyle = '#ffffff';
+  radarCtx.beginPath();
+  radarCtx.arc(116, 116, 5, 0, Math.PI * 2);
+  radarCtx.fill();
+}
+
+const clock = new THREE.Clock(), camTarget = new THREE.Vector3(), lookAtPos = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const nowSec = performance.now() / 1000;
+
+  for (const n of nodes) {
+    if (n.until > 0 && nowSec >= n.until) { n.until = 0; n.mesh.visible = true; }
+  }
+
+  const ix = modalOpen ? 0 : joy.x + (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+  const iz = modalOpen ? 0 : joy.y + (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
+  const len = Math.hypot(ix, iz);
+  if (len > 0.05) {
+    const nx = ix / len, nz = iz / len;
+    const fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
+    const rx = Math.cos(state.yaw), rz = -Math.sin(state.yaw);
+    const mx = rx * nx + fx * nz, mz = rz * nx + fz * nz;
+    const speed = 10.5 * Math.min(1, len);
+    state.x = clamp(state.x + mx * speed * dt, -2200, 2200);
+    state.z = clamp(state.z + mz * speed * dt, -2200, 2200);
+    player.rotation.y = Math.atan2(mx, mz);
+  }
+
+  const py = Math.max(heightAt(state.x, state.z), -0.4);
+  player.position.set(state.x, py, state.z);
+
+  const dist = state.camMode === 0 ? 14 : 7;
+  const cx = state.x - Math.sin(state.yaw) * dist * Math.cos(pitch);
+  const cz = state.z - Math.cos(state.yaw) * dist * Math.cos(pitch);
+  const cy = Math.max(py + dist * Math.sin(pitch), heightAt(cx, cz) + 1.5);
+  camTarget.set(cx, cy, cz);
+  camera.position.lerp(camTarget, 1 - Math.exp(-10 * dt));
+  lookAtPos.set(state.x, py + 1.4, state.z);
+  camera.lookAt(lookAtPos);
+
+  const nearest = PLACES.reduce((a, p) => Math.hypot(p.x - state.x, p.y - state.z) < Math.hypot(a.x - state.x, a.y - state.z) ? p : a);
+  const totalItems = Object.values(state.inv).reduce((a, b) => a + b, 0);
+  document.getElementById('zone').textContent = `${nearest.z} · Step 2`;
+  document.getElementById('coords').textContent = `Pos: ${Math.round(state.x)}, ${Math.round(state.z)}`;
+  document.getElementById('bagSummary').textContent = `Bag: ${totalItems} items`;
+  if (nowSec > state.toastUntil) state.toast = '';
+  document.getElementById('toast').textContent = state.toast;
+
+  drawRadar();
+  renderer.render(scene, camera);
+});
+addEventListener('pagehide', saveState);
+</script>
 </body>
 </html>
